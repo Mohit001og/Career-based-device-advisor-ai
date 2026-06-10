@@ -1,0 +1,27 @@
+name,brand,price,cpu,ram,storage,gpu,battery,category
+MacBook Air 13 M2,Apple,89900,Apple M2,8,256,Integrated Apple 8-core GPU,18,College Students
+MacBook Air 13 M3,Apple,114900,Apple M3,16,512,Integrated Apple 10-core GPU,18,Software Development
+MacBook Pro 14 M3 Pro,Apple,199900,Apple M3 Pro,18,512,Integrated Apple 14-core GPU,18,Video Editing
+Dell XPS 13 Plus,Dell,139990,Intel Core i7-1360P,16,512,Intel Iris Xe,13,Software Development
+Dell XPS 15 9530,Dell,189990,Intel Core i7-13700H,16,1024,NVIDIA RTX 4050 6GB,10,Video Editing
+Dell G15 5530,Dell,99990,Intel Core i7-13650HX,16,1024,NVIDIA RTX 4060 8GB,8,Gaming
+HP Pavilion Aero 13,HP,77990,AMD Ryzen 5 7535U,16,512,AMD Radeon Graphics,11,College Students
+HP Omen 16,HP,149990,AMD Ryzen 7 7840HS,16,1024,NVIDIA RTX 4060 8GB,7,Gaming
+HP Spectre x360 14,HP,154990,Intel Core Ultra 7 155H,16,1024,Intel Arc Graphics,13,Software Development
+Lenovo IdeaPad Slim 5,Lenovo,68990,AMD Ryzen 5 7530U,16,512,AMD Radeon Graphics,12,College Students
+Lenovo ThinkPad E14 Gen 5,Lenovo,84990,Intel Core i5-1335U,16,512,Intel Iris Xe,12,Software Development
+Lenovo ThinkPad X1 Carbon Gen 12,Lenovo,179990,Intel Core Ultra 7 155U,32,1024,Intel Graphics,15,Software Development
+Lenovo Legion Slim 5,Lenovo,139990,AMD Ryzen 7 7840HS,16,1024,NVIDIA RTX 4060 8GB,8,Gaming
+Lenovo Legion Pro 5i,Lenovo,184990,Intel Core i7-14650HX,32,1024,NVIDIA RTX 4070 8GB,6,AI/ML
+Asus Vivobook 15 OLED,Asus,69990,Intel Core i5-13500H,16,512,Intel Iris Xe,8,College Students
+Asus Zenbook 14 OLED,Asus,119990,Intel Core Ultra 7 155H,16,1024,Intel Arc Graphics,12,Software Development
+Asus ROG Zephyrus G14,Asus,169990,AMD Ryzen 9 7940HS,32,1024,NVIDIA RTX 4060 8GB,9,AI/ML
+Asus TUF Gaming A15,Asus,104990,AMD Ryzen 7 7735HS,16,1024,NVIDIA RTX 4050 6GB,7,Gaming
+Acer Aspire 7,Acer,64990,AMD Ryzen 5 5500U,16,512,NVIDIA GTX 1650 4GB,7,Gaming
+Acer Swift Go 14,Acer,78990,Intel Core Ultra 5 125H,16,512,Intel Arc Graphics,11,College Students
+Acer Predator Helios Neo 16,Acer,159990,Intel Core i7-13700HX,16,1024,NVIDIA RTX 4060 8GB,6,Gaming
+MSI Katana 15,MSI,119990,Intel Core i7-13620H,16,1024,NVIDIA RTX 4060 8GB,5,Gaming
+MSI Creator M16,MSI,169990,Intel Core i7-13700H,32,1024,NVIDIA RTX 4060 8GB,7,Video Editing
+Samsung Galaxy Book4 Pro,Samsung,131990,Intel Core Ultra 7 155H,16,512,Intel Arc Graphics,14,Software Development
+Microsoft Surface Laptop 6,Microsoft,144990,Intel Core Ultra 7 165H,16,512,Intel Arc Graphics,15,College Students
+Razer Blade 15,Razer,249990,Intel Core i7-13800H,32,1024,NVIDIA RTX 4070 8GB,6,AI/ML
