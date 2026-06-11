@@ -1,51 +1,69 @@
 # Career Based Device Advisor AI
 
-A Streamlit frontend and FastAPI backend for recommending laptops based on career role, budget, usage duration, and tasks.
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template)
 
-## Setup
+A Streamlit frontend + FastAPI backend for recommending laptops based on career role, budget, usage duration, and tasks — powered by Google Gemini AI.
+
+---
+
+## 🚀 Railway Deployment
+
+### Environment Variables Required
+
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Your Google Gemini API key |
+| `API_BASE_URL` | FastAPI internal URL (e.g. `http://localhost:8000`) |
+
+### Live URL
+> **Deployed at:** `https://<your-app>.up.railway.app`  *(replace after deploy)*
+
+### Deploy Steps
+1. Go to [railway.app](https://railway.app) → Login with GitLab
+2. **New Project** → Deploy from GitLab repo → select `career-based-device-advisor-ai`
+3. Add environment variables: `GEMINI_API_KEY`
+4. Railway auto-detects `railway.toml` and deploys both services
+5. Get your live URL from the Railway dashboard 🎉
+
+---
+
+## Local Setup
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Optional Gemini support uses `GEMINI_API_KEY` in a local `.env` file.
+Create a `.env` file:
+```
+GEMINI_API_KEY=your_key_here
+```
 
-## Run Frontend
+## Run Locally
 
+**Frontend:**
 ```bash
 streamlit run app.py
 ```
 
-## Run Backend
-
+**Backend:**
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-After starting the API, open:
-
-- API docs: `http://127.0.0.1:8000/docs`
-- Health check: `http://127.0.0.1:8000/health`
+---
 
 ## Backend Endpoints
 
-- `GET /health` - confirms the API is running
-- `GET /devices` - returns all laptops with future-proof scores
-- `POST /recommendations` - returns ranked laptop recommendations
-- `POST /profile` - converts career profile inputs into specs plus recommendations
-- `POST /compare` - compares two devices by name
-- `POST /future-proof-score` - returns one device's future-proof score
+| Endpoint | Method | Description |
+|---|---|---|
+| `/health` | GET | Health check |
+| `/devices` | GET | All laptops with future-proof scores |
+| `/recommendations` | POST | Ranked laptop recommendations |
+| `/profile` | POST | Career profile → specs + recommendations |
+| `/compare` | POST | Compare two devices by name |
+| `/future-proof-score` | POST | Single device future-proof score |
 
-Example recommendation request:
-
-```json
-{
-  "budget": 150000,
-  "min_ram": 16,
-  "preferred_cpu": "i7",
-  "gpu_required": true
-}
-```
+---
 
 ## Tests
 

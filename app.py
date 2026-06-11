@@ -7,6 +7,10 @@ import sys, os
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Reads FastAPI base URL from env — works locally and on Railway
+API_BASE_URL = os.getenv("API_BASE_URL", "http://localhost:8000")
+
+
 if "language" not in st.session_state:
     st.session_state["language"] = "English"
 
