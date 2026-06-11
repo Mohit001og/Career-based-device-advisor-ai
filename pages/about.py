@@ -3,6 +3,11 @@ import streamlit as st
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+if "language" not in st.session_state:
+    st.session_state["language"] = "English"
+
+from utils.translations import t
+
 st.set_page_config(page_title="About | Device Advisor AI", page_icon="ℹ️",
                    layout="wide", initial_sidebar_state="expanded",
                    menu_items={"Get Help":None,"Report a bug":None,"About":None})
@@ -68,94 +73,94 @@ st.markdown(CSS, unsafe_allow_html=True)
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
+    st.markdown(f"""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
     <div style="display:flex;align-items:center;gap:0.8rem;">
     <div style="font-size:1.8rem;width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;">💻</div>
-    <div><div style="font-size:1.05rem;font-weight:800;color:#fff !important;">Device Advisor</div>
-    <div style="font-size:0.68rem;color:#94A3B8 !important;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">AI · Gemini</div>
+    <div><div style="font-size:1.05rem;font-weight:800;color:#fff !important;">{t("nav_title", "Device Advisor")}</div>
+    <div style="font-size:0.68rem;color:#94A3B8 !important;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">{t("nav_subtitle", "AI · Gemini")}</div>
     </div></div></div>""", unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">Navigation</div>', unsafe_allow_html=True)
-    st.page_link("app.py",                  label="🏠  Home")
-    st.page_link("pages/recommendation.py", label="💻  Recommendations")
-    st.page_link("pages/comparison.py",     label="⚔️  Compare Devices")
-    st.page_link("pages/about.py",          label="ℹ️  About")
+    
+    # Minimal language selector
+    selected_lang = st.selectbox(
+        "🌐 Language / भाषा / భాష",
+        ["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"],
+        index=["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"].index(st.session_state.get("language", "English")),
+        key="lang_selector"
+    )
+    if selected_lang != st.session_state["language"]:
+        st.session_state["language"] = selected_lang
+        st.rerun()
+
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("nav_header", "Navigation")}</div>', unsafe_allow_html=True)
+    st.page_link("app.py",                  label=t("nav_home", "🏠  Home"))
+    st.page_link("pages/recommendation.py", label=t("nav_recs", "💻  Recommendations"))
+    st.page_link("pages/comparison.py",     label=t("nav_compare", "⚔️  Compare Devices"))
+    st.page_link("pages/about.py",          label=t("nav_about", "ℹ️  About"))
 
 # ── Banner ────────────────────────────────────────────────────────────────────
-st.markdown("""<div class="page-banner">
+st.markdown(f"""<div class="page-banner">
 <div class="pb-label">Hackathon 2025</div>
-<div class="pb-title">ℹ️ About This Project</div>
-<div class="pb-sub">Career Based Device Advisor AI — Built for Innovation</div>
+<div class="pb-title">{t("about_banner_title", "ℹ️ About This Project")}</div>
+<div class="pb-sub">{t("about_banner_sub", "Career Based Device Advisor AI — Built for Innovation")}</div>
 </div>""", unsafe_allow_html=True)
 
 # ── Overview + Problem ────────────────────────────────────────────────────────
 ov_col, ps_col = st.columns([1, 1], gap="large")
 
 with ov_col:
-    st.markdown('<div class="sec-eyebrow">Section 01</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sec-heading">📋 Project Overview</div>', unsafe_allow_html=True)
-    st.markdown("""<div class="info-card">
+    st.markdown(f'<div class="sec-eyebrow">{t("about_sec1_eyebrow", "Section 01")}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-heading">{t("about_overview_title", "📋 Project Overview")}</div>', unsafe_allow_html=True)
+    st.markdown(f"""<div class="info-card">
     <p style="font-size:0.92rem;line-height:1.8;color:#475569 !important;">
-        <strong>Career Based Device Advisor AI</strong> is an intelligent laptop recommendation system
-        that uses <strong>Google Gemini AI</strong> to analyse your career profile and suggest
-        the most suitable laptops within your budget.
+        {t("about_overview_card1", "Career Based Device Advisor AI is an intelligent laptop recommendation system that uses Google Gemini AI to analyse your career profile and suggest the most suitable laptops within your budget.")}
     </p>
     <p style="font-size:0.87rem;line-height:1.75;color:#64748B !important;margin-top:0.8rem;">
-        Unlike generic recommendation engines, our system understands <em>what you do</em> —
-        whether you're a Data Scientist running ML models, a Video Editor rendering 4K footage,
-        or a College Student attending online classes — and maps those workloads directly to
-        hardware requirements.
+        {t("about_overview_card2", "Unlike generic recommendation engines, our system understands what you do — whether you're a Data Scientist running ML models, a Video Editor rendering 4K footage, or a College Student attending online classes — and maps those workloads directly to hardware requirements.")}
     </p>
     <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.9rem 1rem;margin-top:1rem;">
-        <div style="font-size:0.7rem;font-weight:700;color:#2563EB !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">Key Highlights</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#2563EB !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.5rem;">{t("about_overview_highlights", "Key Highlights")}</div>
         <div style="font-size:0.82rem;color:#475569 !important;line-height:1.7;">
-            ✅ AI-powered career-to-hardware mapping<br>
-            ✅ Real India market pricing in ₹ (Rupees)<br>
-            ✅ Future-proof scoring algorithm<br>
-            ✅ Side-by-side device comparison<br>
-            ✅ Built for Hackathon 2025
+            {t("about_overview_h1", "✅ AI-powered career-to-hardware mapping")}<br>
+            {t("about_overview_h2", "✅ Real India market pricing in ₹ (Rupees)")}<br>
+            {t("about_overview_h3", "✅ Future-proof scoring algorithm")}<br>
+            {t("about_overview_h4", "✅ Side-by-side device comparison")}<br>
+            {t("about_overview_h5", "✅ Built for Hackathon 2025")}
         </div>
     </div>
     </div>""", unsafe_allow_html=True)
 
 with ps_col:
-    st.markdown('<div class="sec-eyebrow">Section 02</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sec-heading">🎯 Problem Statement</div>', unsafe_allow_html=True)
-    st.markdown("""<div class="problem-card">
+    st.markdown(f'<div class="sec-eyebrow">{t("about_sec2_eyebrow", "Section 02")}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="sec-heading">{t("about_problem_title", "🎯 Problem Statement")}</div>', unsafe_allow_html=True)
+    st.markdown(f"""<div class="problem-card">
     <p style="font-size:0.92rem;line-height:1.8;color:#475569 !important;">
-        Choosing the right laptop is overwhelming. With hundreds of models across
-        a wide price range, most buyers rely on generic reviews that don't account
-        for their specific career needs.
+        {t("about_problem_p1", "Choosing the right laptop is overwhelming. With hundreds of models across a wide price range, most buyers rely on generic reviews that don't account for their specific career needs.")}
     </p>
     <p style="font-size:0.87rem;line-height:1.75;color:#64748B !important;margin-top:0.75rem;">
-        A <strong>Cybersecurity Engineer</strong> needs different specs than a
-        <strong>Video Editor</strong> — yet most recommendation tools treat all
-        buyers the same. Budget constraints in the Indian market (₹30K–₹2L) add
-        another layer of complexity.
+        {t("about_problem_p2", "A Cybersecurity Engineer needs different specs than a Video Editor — yet most recommendation tools treat all buyers the same. Budget constraints in the Indian market (₹30K–₹2L) add another layer of complexity.")}
     </p>
     <p style="font-size:0.87rem;line-height:1.75;color:#64748B !important;margin-top:0.75rem;">
-        Our solution uses <strong>Gemini AI</strong> to bridge the gap between
-        <em>career requirements</em> and <em>hardware specifications</em>,
-        delivering personalised, budget-aware recommendations instantly.
+        {t("about_problem_p3", "Our solution uses Gemini AI to bridge the gap between career requirements and hardware specifications, delivering personalised, budget-aware recommendations instantly.")}
     </p>
     </div>""", unsafe_allow_html=True)
 
 # ── Features ──────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Section 03</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">✨ Key Features</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("about_sec3_eyebrow", "Section 03")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("about_features_title", "✨ Key Features")}</div>', unsafe_allow_html=True)
 
 f1, f2 = st.columns(2, gap="large")
 FEATURES_L = [
-    ("🎯", "Career-Aware AI",       "Maps your specific career role to hardware requirements using Gemini"),
-    ("💰", "India Budget Matching",  "Covers the full ₹30,000–₹2,00,000 Indian laptop market"),
-    ("📈", "Future-Proof Scoring",   "Scores each laptop's longevity for your usage duration"),
-    ("🏷️", "Spec Recommendation",    "Generates ideal CPU/RAM/GPU/Storage specs for your profile"),
+    ("🎯", t("about_f1_title", "Career-Aware AI"),       t("about_f1_desc", "Maps your specific career role to hardware requirements using Gemini")),
+    ("💰", t("about_f2_title", "India Budget Matching"),  t("about_f2_desc", "Covers the full ₹30,000–₹2,00,000 Indian laptop market")),
+    ("📈", t("about_f3_title", "Future-Proof Scoring"),   t("about_f3_desc", "Scores each laptop's longevity for your usage duration")),
+    ("🏷️", t("about_f4_title", "Spec Recommendation"),    t("about_f4_desc", "Generates ideal CPU/RAM/GPU/Storage specs for your profile")),
 ]
 FEATURES_R = [
-    ("⚔️", "Device Comparison",   "Head-to-head comparison table with radar charts and winner verdict"),
-    ("🤖", "Gemini Integration",   "Powered by Google Gemini API for intelligent AI reasoning"),
-    ("📊", "Visual Analytics",     "Interactive Plotly charts for capability profiles and scores"),
-    ("⚡", "Instant Results",      "Real-time analysis with mock fallback for offline demos"),
+    ("⚔️", t("about_f5_title", "Device Comparison"),   t("about_f5_desc", "Head-to-head comparison table with radar charts and winner verdict")),
+    ("🤖", t("about_f6_title", "Gemini Integration"),   t("about_f6_desc", "Powered by Google Gemini API for intelligent AI reasoning")),
+    ("📊", t("about_f7_title", "Visual Analytics"),     t("about_f7_desc", "Interactive Plotly charts for capability profiles and scores")),
+    ("⚡", t("about_f8_title", "Instant Results"),      t("about_f8_desc", "Real-time analysis with mock fallback for offline demos")),
 ]
 with f1:
     st.markdown('<div class="info-card">', unsafe_allow_html=True)
@@ -176,12 +181,17 @@ with f2:
 
 # ── Technologies ──────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Section 04</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">🛠️ Technologies Used</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("about_sec4_eyebrow", "Section 04")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("about_tech_title", "🛠️ Technologies Used")}</div>', unsafe_allow_html=True)
 
-TECH = [("🌊","Streamlit","Web App Framework"),("🐍","Python 3.11","Core Language"),
-        ("🤖","Google Gemini","AI Engine"),("🐼","Pandas","Data Handling"),
-        ("📊","Plotly","Visualizations"),("🎨","Custom CSS","UI Design")]
+TECH = [
+    ("🌊", t("tech_streamlit", "Streamlit"), t("tech_streamlit_desc", "Web App Framework")),
+    ("🐍", t("tech_python", "Python 3.11"), t("tech_python_desc", "Core Language")),
+    ("🤖", t("tech_gemini", "Google Gemini"), t("tech_gemini_desc", "AI Engine")),
+    ("🐼", t("tech_pandas", "Pandas"), t("tech_pandas_desc", "Data Handling")),
+    ("📊", t("tech_plotly", "Plotly"), t("tech_plotly_desc", "Visualizations")),
+    ("🎨", t("tech_css", "Custom CSS"), t("tech_css_desc", "UI Design"))
+]
 tech_html = "".join([
     f'<div class="tech-pill"><span>{icon}</span><div><div style="font-size:0.84rem;font-weight:700;color:#1E3A8A !important;">{name}</div><div style="font-size:0.68rem;color:#64748B !important;">{desc}</div></div></div>'
     for icon, name, desc in TECH
@@ -190,14 +200,14 @@ st.markdown(f'<div style="background:#fff;border:1px solid #E2E8F0;border-radius
 
 # ── Team ──────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Section 05</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">👥 Team Information</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("about_sec5_eyebrow", "Section 05")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("about_team_title", "👥 Team Information")}</div>', unsafe_allow_html=True)
 
 TEAM = [
-    ("👤","Team Member 1","Streamlit UI Developer","Built the frontend, navigation, and CSS design system"),
-    ("🤖","Team Member 2","AI Engineer","Integrated Gemini API and built analyze_requirements()"),
-    ("💻","Team Member 3","Recommendation Engine","Developed recommend_devices() and laptop database"),
-    ("🎨","Team Member 4","Data & Testing","Managed datasets, testing, and future-proof scoring"),
+    ("👤", t("about_team1_name", "Team Member 1"), t("about_team1_role", "Streamlit UI Developer"), t("about_team1_desc", "Built the frontend, navigation, and CSS design system")),
+    ("🤖", t("about_team2_name", "Team Member 2"), t("about_team2_role", "AI Engineer"), t("about_team2_desc", "Integrated Gemini API and built analyze_requirements()")),
+    ("💻", t("about_team3_name", "Team Member 3"), t("about_team3_role", "Recommendation Engine"), t("about_team3_desc", "Developed recommend_devices() and laptop database")),
+    ("🎨", t("about_team4_name", "Team Member 4"), t("about_team4_role", "Data & Testing"), t("about_team4_desc", "Managed datasets, testing, and future-proof scoring")),
 ]
 t_cols = st.columns(4, gap="medium")
 for col, (icon, name, role, tasks) in zip(t_cols, TEAM):
@@ -212,7 +222,7 @@ for col, (icon, name, role, tasks) in zip(t_cols, TEAM):
 st.markdown("<br>", unsafe_allow_html=True)
 _, cta, _ = st.columns([1,2,1])
 with cta:
-    if st.button("🚀  Try the Advisor Now", use_container_width=True): st.switch_page("app.py")
+    if st.button(t("about_try_now", "🚀  Try the Advisor Now"), use_container_width=True): st.switch_page("app.py")
 
 st.markdown("""<style>.stButton button,.stButton button *,.stButton button p,.stButton button span,.stButton button div{color:#fff !important;-webkit-text-fill-color:#fff !important;}</style>""", unsafe_allow_html=True)
-st.markdown('<br><div class="page-footer">Career Device Advisor AI · About · Hackathon 2025 · Powered by Google Gemini</div>', unsafe_allow_html=True)
+st.markdown(f'<br><div class="page-footer">{t("about_footer", "Career Device Advisor AI · About · Hackathon 2025 · Powered by Google Gemini")}</div>', unsafe_allow_html=True)

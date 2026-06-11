@@ -7,6 +7,11 @@ import sys, os
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+if "language" not in st.session_state:
+    st.session_state["language"] = "English"
+
+from utils.translations import t
+
 st.set_page_config(
     page_title="Career Device Advisor AI",
     page_icon="💻",
@@ -338,72 +343,82 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
 
 # ─── Sidebar ──────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("""
+    st.markdown(f"""
     <div style="padding:1.5rem 0 1.25rem; border-bottom:1px solid rgba(255,255,255,0.15); margin-bottom:1.25rem;">
         <div style="display:flex; align-items:center; gap:0.8rem;">
             <div style="font-size:1.8rem; width:44px; height:44px; background:rgba(255,255,255,0.15);
                         border-radius:12px; display:flex; align-items:center; justify-content:center;">💻</div>
             <div>
-                <div style="font-size:1.05rem; font-weight:800; color:#ffffff !important; letter-spacing:-0.02em;">Device Advisor</div>
-                <div style="font-size:0.68rem; color:#94A3B8 !important; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">AI · Gemini</div>
+                <div style="font-size:1.05rem; font-weight:800; color:#ffffff !important; letter-spacing:-0.02em;">{t("nav_title", "Device Advisor")}</div>
+                <div style="font-size:0.68rem; color:#94A3B8 !important; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">{t("nav_subtitle", "AI · Gemini")}</div>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">Navigation</div>', unsafe_allow_html=True)
-    st.page_link("app.py",                  label="🏠  Home")
-    st.page_link("pages/recommendation.py", label="💻  Recommendations")
-    st.page_link("pages/comparison.py",     label="⚔️  Compare Devices")
-    st.page_link("pages/about.py",          label="ℹ️  About")
+    # Minimal language selector
+    selected_lang = st.selectbox(
+        "🌐 Language / भाषा / భాష",
+        ["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"],
+        index=["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"].index(st.session_state.get("language", "English")),
+        key="lang_selector"
+    )
+    if selected_lang != st.session_state["language"]:
+        st.session_state["language"] = selected_lang
+        st.rerun()
+
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("nav_header", "Navigation")}</div>', unsafe_allow_html=True)
+    st.page_link("app.py",                  label=t("nav_home", "🏠  Home"))
+    st.page_link("pages/recommendation.py", label=t("nav_recs", "💻  Recommendations"))
+    st.page_link("pages/comparison.py",     label=t("nav_compare", "⚔️  Compare Devices"))
+    st.page_link("pages/about.py",          label=t("nav_about", "ℹ️  About"))
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">How It Works</div>', unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("how_it_works", "How It Works")}</div>', unsafe_allow_html=True)
+    st.markdown(f"""
     <div style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:10px;padding:0.9rem 1rem;">
-        <div class="sb-step"><span class="sb-step-num">1</span><span>Select your career role</span></div>
-        <div class="sb-step"><span class="sb-step-num">2</span><span>Set your budget &amp; duration</span></div>
-        <div class="sb-step"><span class="sb-step-num">3</span><span>Choose primary tasks</span></div>
-        <div class="sb-step"><span class="sb-step-num">4</span><span>Get AI recommendations</span></div>
-        <div class="sb-step"><span class="sb-step-num">5</span><span>Compare devices</span></div>
+        <div class="sb-step"><span class="sb-step-num">1</span><span>{t("step_1", "Select your career role")}</span></div>
+        <div class="sb-step"><span class="sb-step-num">2</span><span>{t("step_2", "Set your budget &amp; duration")}</span></div>
+        <div class="sb-step"><span class="sb-step-num">3</span><span>{t("step_3", "Choose primary tasks")}</span></div>
+        <div class="sb-step"><span class="sb-step-num">4</span><span>{t("step_4", "Get AI recommendations")}</span></div>
+        <div class="sb-step"><span class="sb-step-num">5</span><span>{t("step_5", "Compare devices")}</span></div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown("""
+    st.markdown(f"""
     <div style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:0.8rem 1rem;">
-        <div style="font-size:0.7rem;font-weight:700;color:#BAE6FD !important;margin-bottom:0.3rem;">🤖 Powered By</div>
+        <div style="font-size:0.7rem;font-weight:700;color:#BAE6FD !important;margin-bottom:0.3rem;">{t("powered_by", "🤖 Powered By")}</div>
         <div style="font-size:0.8rem;color:#E0F2FE !important;font-weight:600;">Google Gemini API</div>
         <div style="font-size:0.7rem;color:#94A3B8 !important;margin-top:2px;">Streamlit · Python · Pandas</div>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">AI Settings</div>', unsafe_allow_html=True)
-    with st.expander("⚙️ Configure AI Provider", expanded=False):
-        provider = st.selectbox("Provider", ["Gemini", "Ollama"], key="ai_provider")
-        if provider == "Gemini":
-            st.text_input("API Key (BYOK)", type="password", placeholder="Optional (uses .env if blank)", key="gemini_api_key")
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("ai_settings", "AI Settings")}</div>', unsafe_allow_html=True)
+    with st.expander(t("config_ai", "⚙️ Configure AI Provider"), expanded=False):
+        provider_name = st.selectbox(t("provider", "Provider"), ["Gemini", "Ollama"], key="ai_provider")
+        if provider_name == "Gemini":
+            st.text_input(t("api_key_label", "API Key (BYOK)"), type="password", placeholder=t("api_key_placeholder", "Optional (uses .env if blank)"), key="gemini_api_key")
         else:
-            st.text_input("Ollama Base URL", value="http://localhost:11434", key="ollama_base_url")
-            st.text_input("Ollama Model", value="llama3", key="ollama_model")
+            st.text_input(t("ollama_url", "Ollama Base URL"), value="http://localhost:11434", key="ollama_base_url")
+            st.text_input(t("ollama_model", "Ollama Model"), value="llama3", key="ollama_model")
 
 
 # ─── Hero Section ─────────────────────────────────────────────────────────────
-st.markdown("""
+st.markdown(f"""
 <div class="hero-section">
     <div>
-        <div class="hero-badge">🚀 Hackathon 2025 Project</div>
-        <div class="hero-title">Career Based<br>Device Advisor AI</div>
+        <div class="hero-badge">{t("hero_badge", "🚀 Hackathon 2025 Project")}</div>
+        <div class="hero-title">{t("hero_title", "Career Based<br>Device Advisor AI")}</div>
         <p class="hero-sub">
-            Find the perfect laptop based on your career goals and budget.
-            Powered by Google Gemini for intelligent recommendations.
+            {t("hero_sub", "Find the perfect laptop based on your career goals and budget. Powered by Google Gemini for intelligent recommendations.")}
         </p>
         <div class="hero-chips">
-            <span class="hero-chip">AI-Powered</span>
-            <span class="hero-chip">India Pricing (Rs.)</span>
-            <span class="hero-chip">10+ Laptops</span>
-            <span class="hero-chip">Future-Proof Score</span>
+            <span class="hero-chip">{t("hero_chip_ai", "AI-Powered")}</span>
+            <span class="hero-chip">{t("hero_chip_pricing", "India Pricing (Rs.)")}</span>
+            <span class="hero-chip">{t("hero_chip_laptops", "10+ Laptops")}</span>
+            <span class="hero-chip">{t("hero_chip_future", "Future-Proof Score")}</span>
         </div>
     </div>
     <div class="hero-icon">💻</div>
@@ -412,63 +427,88 @@ st.markdown("""
 
 # ─── Feature Cards ────────────────────────────────────────────────────────────
 c1, c2, c3, c4 = st.columns(4, gap="small")
-for col, (icon, title, desc) in zip([c1, c2, c3, c4], [
-    ("🎯", "Role-Aware AI",       "Maps your career path to the right hardware specs"),
-    ("💰", "Budget Matching",     "Finds the best laptops within your ₹ budget range"),
-    ("📈", "Future-Proof Score",  "Rates long-term value so you invest with confidence"),
-    ("⚔️", "Device Comparison",   "Side-by-side comparison with winner recommendation"),
+for col, (icon, title_key, title_def, desc_key, desc_def) in zip([c1, c2, c3, c4], [
+    ("🎯", "feat_1_title", "Role-Aware AI",       "feat_1_desc", "Maps your career path to the right hardware specs"),
+    ("💰", "feat_2_title", "Budget Matching",     "feat_2_desc", "Finds the best laptops within your ₹ budget range"),
+    ("📈", "feat_3_title", "Future-Proof Score",  "feat_3_desc", "Rates long-term value so you invest with confidence"),
+    ("⚔️", "feat_4_title", "Device Comparison",   "feat_4_desc", "Side-by-side comparison with winner recommendation"),
 ]):
     col.markdown(f"""
     <div class="feature-card">
         <span class="fc-icon">{icon}</span>
-        <div class="fc-title">{title}</div>
-        <div class="fc-desc">{desc}</div>
+        <div class="fc-title">{t(title_key, title_def)}</div>
+        <div class="fc-desc">{t(desc_key, desc_def)}</div>
     </div>""", unsafe_allow_html=True)
 
 st.markdown("<br>", unsafe_allow_html=True)
-
-# ─── Section Header ───────────────────────────────────────────────────────────
-st.markdown('<div class="sec-eyebrow">Step 01 — Profile Setup</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">Build Your Career Profile</div>', unsafe_allow_html=True)
 
 # ─── Form ─────────────────────────────────────────────────────────────────────
 left, right = st.columns([1, 1], gap="large")
 
 CAREER_ROLES = [
-    "💻 Software Developer",
-    "🤖 AI Engineer",
-    "📊 Data Scientist",
-    "🔐 Cybersecurity Engineer",
-    "🎬 Video Editor",
-    "🎓 College Student",
+    t("role_Software Developer", "💻 Software Developer"),
+    t("role_AI Engineer", "🤖 AI Engineer"),
+    t("role_Data Scientist", "📊 Data Scientist"),
+    t("role_Cybersecurity Engineer", "🔐 Cybersecurity Engineer"),
+    t("role_Video Editor", "🎬 Video Editor"),
+    t("role_College Student", "🎓 College Student"),
 ]
-TASKS = ["Coding", "AI/ML", "Gaming", "Video Editing", "Android Development", "Office Work"]
-DURATIONS = ["1 Year", "2 Years", "3 Years", "4 Years", "5 Years"]
+TASKS_RAW = ["Coding", "AI/ML", "Gaming", "Video Editing", "Android Development", "Office Work"]
+TASKS_DISPLAY = [t(f"task_{task}", task) for task in TASKS_RAW]
+DURATIONS = [
+    t("dur_1 Year", "1 Year"),
+    t("dur_2 Years", "2 Years"),
+    t("dur_3 Years", "3 Years"),
+    t("dur_4 Years", "4 Years"),
+    t("dur_5 Years", "5 Years"),
+]
+
+# Map back to English for backend
+ROLE_MAP_TO_ENGLISH = {
+    t("role_Software Developer", "💻 Software Developer"): "Software Developer",
+    t("role_AI Engineer", "🤖 AI Engineer"): "AI Engineer",
+    t("role_Data Scientist", "📊 Data Scientist"): "Data Scientist",
+    t("role_Cybersecurity Engineer", "🔐 Cybersecurity Engineer"): "Cybersecurity Engineer",
+    t("role_Video Editor", "🎬 Video Editor"): "Video Editor",
+    t("role_College Student", "🎓 College Student"): "College Student",
+}
+TASK_MAP_TO_ENGLISH = {
+    t(f"task_{task}", task): task for task in TASKS_RAW
+}
+DURATION_MAP_TO_ENGLISH = {
+    t("dur_1 Year", "1 Year"): "1 Year",
+    t("dur_2 Years", "2 Years"): "2 Years",
+    t("dur_3 Years", "3 Years"): "3 Years",
+    t("dur_4 Years", "4 Years"): "4 Years",
+    t("dur_5 Years", "5 Years"): "5 Years",
+}
+
+default_tasks = [t("task_Coding", "Coding")]
 
 with left:
     st.markdown('<div class="form-card">', unsafe_allow_html=True)
 
-    st.markdown('<div class="form-section-head">👤 Career Role</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="form-section-head">{t("career_role_label", "👤 Career Role")}</div>', unsafe_allow_html=True)
     career_role = st.selectbox("Select your career role", CAREER_ROLES, key="career_role_input",
                                 label_visibility="collapsed")
 
-    st.markdown('<div class="form-section-head">📅 Usage Duration</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="form-section-head">{t("usage_duration_label", "📅 Usage Duration")}</div>', unsafe_allow_html=True)
     usage_duration = st.selectbox("How long will you use this device?", DURATIONS,
                                    index=1, key="usage_duration_input", label_visibility="collapsed")
 
-    st.markdown('<div class="form-section-head">💰 Budget (₹)</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="form-section-head">{t("budget_label", "💰 Budget (₹)")}</div>', unsafe_allow_html=True)
     budget = st.slider("budget_slider", 30000, 200000, 75000, step=5000,
                        label_visibility="collapsed", key="budget_input")
 
-    if budget < 50000:      tier, tier_color = "Entry Level", "#64748B"
-    elif budget < 80000:    tier, tier_color = "Mid Range",   "#3B82F6"
-    elif budget < 130000:   tier, tier_color = "Upper Mid",   "#8B5CF6"
-    elif budget < 170000:   tier, tier_color = "Premium",     "#F59E0B"
-    else:                   tier, tier_color = "Ultra Premium","#EF4444"
+    if budget < 50000:      tier, tier_color = t("budget_tier_entry", "Entry Level"), "#64748B"
+    elif budget < 80000:    tier, tier_color = t("budget_tier_mid", "Mid Range"),   "#3B82F6"
+    elif budget < 130000:   tier, tier_color = t("budget_tier_upper", "Upper Mid"),   "#8B5CF6"
+    elif budget < 170000:   tier, tier_color = t("budget_tier_premium", "Premium"),     "#F59E0B"
+    else:                   tier, tier_color = t("budget_tier_ultra", "Ultra Premium"),"#EF4444"
 
     st.markdown(f"""
     <div class="budget-display">
-        <span class="budget-label">Budget</span>
+        <span class="budget-label">{t("budget_metric", "Budget")}</span>
         <span class="budget-sep"></span>
         <span class="budget-value">{fmt_inr(budget)}</span>
         <span class="budget-tier" style="color:{tier_color} !important;">{tier}</span>
@@ -478,24 +518,27 @@ with left:
 
 with right:
     st.markdown('<div class="form-card">', unsafe_allow_html=True)
-    st.markdown('<div class="form-section-head">🎯 Primary Tasks</div>', unsafe_allow_html=True)
-    st.markdown('<p style="font-size:0.78rem;color:#64748B;margin:0 0 0.8rem;">Select all tasks you\'ll use this laptop for</p>', unsafe_allow_html=True)
+    st.markdown(f'<div class="form-section-head">{t("primary_tasks_label", "🎯 Primary Tasks")}</div>', unsafe_allow_html=True)
+    st.markdown(f'<p style="font-size:0.78rem;color:#64748B;margin:0 0 0.8rem;">{t("primary_tasks_sub", "Select all tasks you\'ll use this laptop for")}</p>', unsafe_allow_html=True)
 
     selected_tasks = st.multiselect(
-        "tasks", TASKS, default=["Coding"],
+        "tasks", TASKS_DISPLAY, default=default_tasks,
         label_visibility="collapsed", key="selected_tasks_input",
     )
 
     if selected_tasks:
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown('<div class="form-section-head">📋 Selection Summary</div>', unsafe_allow_html=True)
-        role_clean = career_role.split(" ", 1)[1] if " " in career_role else career_role
+        st.markdown(f'<div class="form-section-head">{t("selection_summary_label", "📋 Selection Summary")}</div>', unsafe_allow_html=True)
+        role_clean = career_role
+        for prefix in ["💻 ", "🤖 ", "📊 ", "🔐 ", "🎬 ", "🎓 "]:
+            if role_clean.startswith(prefix):
+                role_clean = role_clean[len(prefix):]
         st.markdown(f"""
         <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.9rem 1rem;font-size:0.83rem;">
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">Role:</strong> <span style="color:#475569 !important;">{role_clean}</span></div>
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">Budget:</strong> <span style="color:#2563EB !important;font-weight:700;">{fmt_inr(budget)}</span></div>
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">Duration:</strong> <span style="color:#475569 !important;">{usage_duration}</span></div>
-            <div><strong style="color:#0F172A !important;">Tasks:</strong> <span style="color:#475569 !important;">{", ".join(selected_tasks)}</span></div>
+            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_role", "Role:")}</strong> <span style="color:#475569 !important;">{role_clean}</span></div>
+            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_budget", "Budget:")}</strong> <span style="color:#2563EB !important;font-weight:700;">{fmt_inr(budget)}</span></div>
+            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_duration", "Duration:")}</strong> <span style="color:#475569 !important;">{usage_duration}</span></div>
+            <div><strong style="color:#0F172A !important;">{t("summary_tasks", "Tasks:")}</strong> <span style="color:#475569 !important;">{", ".join(selected_tasks)}</span></div>
         </div>""", unsafe_allow_html=True)
 
     st.markdown('</div>', unsafe_allow_html=True)
@@ -504,7 +547,7 @@ with right:
 st.markdown("<br>", unsafe_allow_html=True)
 _, btn_c, _ = st.columns([1, 2, 1])
 with btn_c:
-    clicked = st.button("🚀  Generate Recommendations", use_container_width=True, type="primary")
+    clicked = st.button(t("btn_generate", "🚀  Generate Recommendations"), use_container_width=True, type="primary")
 
 # Final button text override
 st.markdown("""<style>
@@ -515,15 +558,19 @@ st.markdown("""<style>
 
 if clicked:
     if not selected_tasks:
-        st.warning("⚠️ Please select at least one task to get accurate recommendations.")
+        st.warning(t("warning_select_task", "⚠️ Please select at least one task to get accurate recommendations."))
     else:
-        role_clean = career_role.split(" ", 1)[1] if " " in career_role else career_role
-        st.session_state["career_role"]    = role_clean
-        st.session_state["budget"]         = budget
-        st.session_state["usage_duration"] = usage_duration
-        st.session_state["selected_tasks"] = selected_tasks
+        eng_role = ROLE_MAP_TO_ENGLISH.get(career_role, "Software Developer")
+        eng_tasks = [TASK_MAP_TO_ENGLISH.get(task, "Coding") for task in selected_tasks]
+        eng_duration = DURATION_MAP_TO_ENGLISH.get(usage_duration, "2 Years")
 
-        with st.spinner(f"🤖 Analysing your requirements with {st.session_state.get('ai_provider', 'Gemini')} AI…"):
+        st.session_state["career_role"]    = eng_role
+        st.session_state["budget"]         = budget
+        st.session_state["usage_duration"] = eng_duration
+        st.session_state["selected_tasks"] = eng_tasks
+
+        spinner_msg = t("spinner_analyzing", "🤖 Analysing your requirements with {provider} AI…").replace("{provider}", st.session_state.get('ai_provider', 'Gemini'))
+        with st.spinner(spinner_msg):
             try:
                 from utils.ai_engine import analyze_user_requirements
                 provider = st.session_state.get("ai_provider", "Gemini")
@@ -532,10 +579,10 @@ if clicked:
                 model = st.session_state.get("ollama_model", "llama3")
                 
                 analysis = analyze_user_requirements(
-                    career_role=role_clean,
+                    career_role=eng_role,
                     budget=budget,
-                    usage_duration=usage_duration,
-                    tasks=", ".join(selected_tasks),
+                    usage_duration=eng_duration,
+                    tasks=", ".join(eng_tasks),
                     provider=provider,
                     api_key=api_key,
                     base_url=base_url,
@@ -556,18 +603,19 @@ if clicked:
                         "Weight":          "Under 2.5 kg",
                         "Operating System": "Windows 11 Home",
                     },
-                    "reasoning": f"Based on your profile as a {role_clean} with a budget of {fmt_inr(budget)}, these specs will handle {', '.join(selected_tasks)} efficiently while remaining future-proof for {usage_duration}.",
+                    "reasoning": f"Based on your profile as a {eng_role} with a budget of {fmt_inr(budget)}, these specs will handle {', '.join(eng_tasks)} efficiently while remaining future-proof for {eng_duration}.",
                     "future_proof_score": 78,
-                    "priority_features": selected_tasks[:4],
+                    "priority_features": eng_tasks[:4],
                     "warnings": [],
                 }
 
-        with st.spinner("💻 Curating the best laptops for your budget…"):
+        curating_msg = t("spinner_curating", "💻 Curating the best laptops for your budget…")
+        with st.spinner(curating_msg):
             try:
                 from backend.services import infer_recommendation_inputs
                 from utils.recommendation_engine import recommend_devices
 
-                min_ram, preferred_cpu, gpu_required = infer_recommendation_inputs(role_clean, selected_tasks)
+                min_ram, preferred_cpu, gpu_required = infer_recommendation_inputs(eng_role, eng_tasks)
                 recommendations = recommend_devices(budget, min_ram, preferred_cpu, gpu_required)
                 devices = [device_record_for_ui(device) for device in recommendations.to_dict(orient="records")]
             except Exception:
@@ -576,22 +624,21 @@ if clicked:
         st.session_state["analysis"] = analysis
         st.session_state["devices"]  = devices
         st.session_state["analyzed"] = True
-        st.success("✅ Recommendations ready! Navigate to **Recommendations** page.")
+        st.success(t("analysis_ready", "✅ Recommendations ready! Navigate to **Recommendations** page."))
         st.balloons()
 
         st.markdown("<br>", unsafe_allow_html=True)
-        st.markdown('<div class="sec-eyebrow">Quick Summary</div>', unsafe_allow_html=True)
-        st.markdown('<div class="sec-heading" style="margin-bottom:1rem;">Analysis Results</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sec-eyebrow">{t("quick_summary", "Quick Summary")}</div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="sec-heading" style="margin-bottom:1rem;">{t("analysis_results", "Analysis Results")}</div>', unsafe_allow_html=True)
         m1, m2, m3, m4 = st.columns(4)
-        m1.metric("🎯 Future-Proof Score", f"{analysis['future_proof_score']}/100")
-        m2.metric("💻 Devices Found",      len(devices) if devices else "10+")
-        m3.metric("📅 Usage Duration",     usage_duration)
-        m4.metric("💰 Budget",             fmt_inr(budget))
+        m1.metric(t("future_proof_metric", "🎯 Future-Proof Score"), f"{analysis['future_proof_score']}/100")
+        m2.metric(t("devices_found_metric", "💻 Devices Found"),      len(devices) if devices else "10+")
+        m3.metric(t("usage_duration_metric", "📅 Usage Duration"),     t(f"dur_{eng_duration}", eng_duration))
+        m4.metric(t("budget_metric", "💰 Budget"),             fmt_inr(budget))
 
 # ─── Footer ───────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown("""
+st.markdown(f"""
 <div class="page-footer">
-    Career Based Device Advisor AI &nbsp;·&nbsp; Hackathon 2025
-    &nbsp;·&nbsp; Powered by Google Gemini &nbsp;·&nbsp; Built with Streamlit
+    {t("footer_text", "Career Based Device Advisor AI &nbsp;·&nbsp; Hackathon 2025 &nbsp;·&nbsp; Powered by Google Gemini &nbsp;·&nbsp; Built with Streamlit")}
 </div>""", unsafe_allow_html=True)

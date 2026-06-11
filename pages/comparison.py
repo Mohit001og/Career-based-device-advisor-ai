@@ -5,6 +5,11 @@ import plotly.graph_objects as go
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+if "language" not in st.session_state:
+    st.session_state["language"] = "English"
+
+from utils.translations import t
+
 st.set_page_config(page_title="Compare Devices | Device Advisor AI", page_icon="⚔️",
                    layout="wide", initial_sidebar_state="expanded",
                    menu_items={"Get Help":None,"Report a bug":None,"About":None})
@@ -106,23 +111,35 @@ st.markdown(CSS, unsafe_allow_html=True)
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
+    st.markdown(f"""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
     <div style="display:flex;align-items:center;gap:0.8rem;">
     <div style="font-size:1.8rem;width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;">💻</div>
-    <div><div style="font-size:1.05rem;font-weight:800;color:#fff !important;">Device Advisor</div>
-    <div style="font-size:0.68rem;color:#94A3B8 !important;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">AI · Gemini</div>
+    <div><div style="font-size:1.05rem;font-weight:800;color:#fff !important;">{t("nav_title", "Device Advisor")}</div>
+    <div style="font-size:0.68rem;color:#94A3B8 !important;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">{t("nav_subtitle", "AI · Gemini")}</div>
     </div></div></div>""", unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">Navigation</div>', unsafe_allow_html=True)
-    st.page_link("app.py",                  label="🏠  Home")
-    st.page_link("pages/recommendation.py", label="💻  Recommendations")
-    st.page_link("pages/comparison.py",     label="⚔️  Compare Devices")
-    st.page_link("pages/about.py",          label="ℹ️  About")
+    
+    # Minimal language selector
+    selected_lang = st.selectbox(
+        "🌐 Language / भाषा / భాష",
+        ["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"],
+        index=["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"].index(st.session_state.get("language", "English")),
+        key="lang_selector"
+    )
+    if selected_lang != st.session_state["language"]:
+        st.session_state["language"] = selected_lang
+        st.rerun()
+
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#94A3B8 !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("nav_header", "Navigation")}</div>', unsafe_allow_html=True)
+    st.page_link("app.py",                  label=t("nav_home", "🏠  Home"))
+    st.page_link("pages/recommendation.py", label=t("nav_recs", "💻  Recommendations"))
+    st.page_link("pages/comparison.py",     label=t("nav_compare", "⚔️  Compare Devices"))
+    st.page_link("pages/about.py",          label=t("nav_about", "ℹ️  About"))
 
 # ── Page Banner ───────────────────────────────────────────────────────────────
-st.markdown("""<div class="page-banner">
-<div class="pb-label">Data-Driven Analysis</div>
-<div class="pb-title">⚔️ Device Comparison</div>
-<div class="pb-sub">Select two laptops for a head-to-head breakdown with a winner verdict.</div>
+st.markdown(f"""<div class="page-banner">
+<div class="pb-label">{t("comp_banner_label", "Data-Driven Analysis")}</div>
+<div class="pb-title">{t("comp_banner_title", "⚔️ Device Comparison")}</div>
+<div class="pb-sub">{t("comp_banner_sub", "Select two laptops for a head-to-head breakdown with a winner verdict.")}</div>
 </div>""", unsafe_allow_html=True)
 
 # ── Device Selection ──────────────────────────────────────────────────────────
@@ -136,17 +153,17 @@ def get_dev(name):
         if d["name"] == name: return d
     return None
 
-st.markdown('<div class="sec-eyebrow">Step 01</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">Select Laptops to Compare</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("comp_step1", "Step 01")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("comp_select_title", "Select Laptops to Compare")}</div>', unsafe_allow_html=True)
 
 s1, vs_c, s2 = st.columns([5, 1, 5])
-with s1: a_name = st.selectbox("🔵 Laptop A", dev_names, index=0, key="dev_a")
+with s1: a_name = st.selectbox(t("comp_laptop_a", "🔵 Laptop A"), dev_names, index=0, key="dev_a")
 with vs_c: st.markdown('<div style="display:flex;align-items:center;justify-content:center;height:100%;padding-top:1.8rem;"><div class="vs-badge">VS</div></div>', unsafe_allow_html=True)
-with s2: b_name = st.selectbox("⚪ Laptop B", dev_names, index=min(4,len(dev_names)-1), key="dev_b")
+with s2: b_name = st.selectbox(t("comp_laptop_b", "⚪ Laptop B"), dev_names, index=min(4,len(dev_names)-1), key="dev_b")
 
 dev_a, dev_b = get_dev(a_name), get_dev(b_name)
-if a_name == b_name: st.warning("⚠️ Please select two different devices."); st.stop()
-if not dev_a or not dev_b: st.error("Device data unavailable."); st.stop()
+if a_name == b_name: st.warning(t("comp_warning_diff", "⚠️ Please select two different devices.")); st.stop()
+if not dev_a or not dev_b: st.error(t("comp_error_unavail", "Device data unavailable.")); st.stop()
 
 # ── Device Headers ─────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
@@ -168,13 +185,13 @@ with h2:
 
 # ── Comparison Table ───────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Step 02 — Head to Head</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">📊 Comparison Table</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("comp_step2", "Step 02 — Head to Head")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("comp_table_title", "📊 Comparison Table")}</div>', unsafe_allow_html=True)
 
-FIELDS = [("CPU","cpu",None),("RAM","ram",None),("Storage","storage",None),
-          ("GPU","gpu",None),("Display","display",None),("Battery","battery_life",None),
-          ("Weight","weight",True),("OS","os",None),("Price","price",True),
-          ("Match Score","match_score",False),("Future-Proof","future_proof_score",False)]
+FIELDS = [(t("CPU", "CPU"),"cpu",None),(t("RAM", "RAM"),"ram",None),(t("Storage", "Storage"),"storage",None),
+          (t("GPU", "GPU"),"gpu",None),(t("Display", "Display"),"display",None),(t("Battery", "Battery"),"battery_life",None),
+          (t("Weight", "Weight"),"weight",True),(t("OS", "OS"),"os",None),(t("Price", "Price"),"price",True),
+          (t("Match Score", "Match Score"),"match_score",False),(t("Future-Proof", "Future-Proof"),"future_proof_score",False)]
 
 a_wins = b_wins = 0
 for label, field, lib in FIELDS:
@@ -198,16 +215,16 @@ for label, field, lib in FIELDS:
 # ── Tally ─────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
 t1,t2,t3 = st.columns(3)
-t1.metric(f"🔵 {dev_a['brand']} Wins",  a_wins)
-t2.metric("📊 Categories Compared", a_wins+b_wins)
-t3.metric(f"⚪ {dev_b['brand']} Wins",  b_wins)
+t1.metric(f"🔵 {dev_a['brand']} {t('comp_wins_label', 'Wins')}",  a_wins)
+t2.metric(t("comp_categories", "📊 Categories Compared"), a_wins+b_wins)
+t3.metric(f"⚪ {dev_b['brand']} {t('comp_wins_label', 'Wins')}",  b_wins)
 
 # ── Charts ─────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Step 03 — Visual</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">📈 Score Comparison</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("comp_step3", "Step 03 — Visual")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("comp_score_title", "📈 Score Comparison")}</div>', unsafe_allow_html=True)
 
-DIMS = ["Performance","Portability","Battery","Display","Value","Future-Proof"]
+DIMS = [t("dim_performance", "Performance"), t("dim_portability", "Portability"), t("Battery", "Battery"), t("Display", "Display"), t("dim_value", "Value"), t("Future-Proof", "Future-Proof")]
 def est(d):
     sc=d.get("match_score",75); price=d.get("price",75000)
     try: wt=float(d.get("weight","2 kg").replace("kg","").strip()); port=max(20,100-int((wt-1.0)*40))
@@ -230,7 +247,7 @@ with rc:
     fig.update_layout(polar=dict(radialaxis=dict(visible=True,range=[0,100],tickfont=dict(color="#94A3B8",size=8),gridcolor="#DBEAFE"),
         angularaxis=dict(tickfont=dict(color="#475569",size=10),gridcolor="#DBEAFE"),bgcolor="rgba(239,246,255,0.9)"),
         paper_bgcolor="rgba(0,0,0,0)",legend=dict(font=dict(color="#334155",size=10),bgcolor="rgba(255,255,255,0.9)",bordercolor="#BFDBFE",borderwidth=1),
-        height=380,margin=dict(t=30,b=30,l=50,r=50),title=dict(text="Capability Radar",font=dict(color="#3B82F6",size=12,family="Inter")))
+        height=380,margin=dict(t=30,b=30,l=50,r=50),title=dict(text=t("comp_radar_title", "Capability Radar"),font=dict(color="#3B82F6",size=12,family="Inter")))
     st.plotly_chart(fig, use_container_width=True)
 with bc:
     df_b=pd.DataFrame({"Dimension":DIMS*2,"Score":sa+sb,"Device":[dev_a["name"][:20]]*6+[dev_b["name"][:20]]*6})
@@ -243,13 +260,13 @@ with bc:
         xaxis=dict(gridcolor="#DBEAFE",tickfont=dict(size=9,color="#475569"),linecolor="#BFDBFE"),
         yaxis=dict(range=[0,115],gridcolor="#DBEAFE",tickfont=dict(size=9),linecolor="#BFDBFE"),
         legend=dict(font=dict(color="#334155",size=10),bgcolor="rgba(255,255,255,0.9)",bordercolor="#BFDBFE",borderwidth=1,title=None),
-        height=380,margin=dict(t=15,b=10),title=dict(text="Score Breakdown",font=dict(color="#3B82F6",size=12,family="Inter")))
+        height=380,margin=dict(t=15,b=10),title=dict(text=t("comp_breakdown_title", "Score Breakdown"),font=dict(color="#3B82F6",size=12,family="Inter")))
     st.plotly_chart(fig2, use_container_width=True)
 
 # ── Winner ────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Step 04 — Verdict</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">🏆 Best Overall Choice</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("comp_step4", "Step 04 — Verdict")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("comp_best_choice", "🏆 Best Overall Choice")}</div>', unsafe_allow_html=True)
 
 ta,tb=sum(sa),sum(sb)
 if ta>tb: w,l,ww,lw=dev_a,dev_b,a_wins,b_wins
@@ -257,9 +274,15 @@ elif tb>ta: w,l,ww,lw=dev_b,dev_a,b_wins,a_wins
 else: w=None
 
 if w:
-    reason=f"{w['name']} wins {ww} of {ww+lw} categories and scores {int(max(ta,tb)/(ta+tb)*100)}% higher overall. At {fmt_inr(w['price'])}, it delivers superior {', '.join([DIMS[i] for i,s in enumerate(sa if w==dev_a else sb) if s>=(sa if w==dev_b else sb)[i]][:3])} for your needs."
+    if st.session_state.get("language", "English").startswith("Hindi"):
+        reason = f"{w['name']} कुल {ww + lw} श्रेणियों में से {ww} जीतता है और कुल मिलाकर {int(max(ta,tb)/(ta+tb)*100)}% अधिक स्कोर करता है। {fmt_inr(w['price'])} पर, यह आपकी आवश्यकताओं के लिए बेहतर प्रदर्शन प्रदान करता है।"
+    elif st.session_state.get("language", "English").startswith("Telugu"):
+        reason = f"{w['name']} మొత్తం {ww + lw} విభాగాలలో {ww} గెలుపొందింది మరియు మొత్తం మీద {int(max(ta,tb)/(ta+tb)*100)}% ఎక్కువ స్కోరు సాధించింది. {fmt_inr(w['price'])} వద్ద, ఇది మీ అవసరాలకు మెరుగైన పనితీరును అందిస్తుంది."
+    else:
+        reason = f"{w['name']} wins {ww} of {ww+lw} categories and scores {int(max(ta,tb)/(ta+tb)*100)}% higher overall. At {fmt_inr(w['price'])}, it delivers superior performance for your needs."
+
     st.markdown(f"""<div class="winner-card">
-    <div class="wc-eyebrow">🏆 Winner · Best Overall Choice</div>
+    <div class="wc-eyebrow">{t("comp_winner_title", "🏆 Winner · Best Overall Choice")}</div>
     <span class="wc-trophy">🥇</span>
     <div class="wc-name">{w["name"]}</div>
     <div class="wc-brand">{w["brand"]} · {w.get("category","")}</div>
@@ -267,12 +290,12 @@ if w:
     <div class="wc-reason">{reason}</div>
     </div>""", unsafe_allow_html=True)
 else:
-    st.markdown("""<div style="background:#EFF6FF;border:2px solid #BFDBFE;border-radius:14px;padding:2rem;text-align:center;color:#1E3A8A !important;font-size:0.95rem;font-weight:600;">🤝 It's a tie — both devices are equally matched!</div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div style="background:#EFF6FF;border:2px solid #BFDBFE;border-radius:14px;padding:2rem;text-align:center;color:#1E3A8A !important;font-size:0.95rem;font-weight:600;">{t("comp_tie", "🤝 It's a tie — both devices are equally matched!")}</div>""", unsafe_allow_html=True)
 
 _, cta, _ = st.columns([1,2,1])
 with cta:
     st.markdown("<br>", unsafe_allow_html=True)
-    if st.button("🏠  Back to Home", use_container_width=True): st.switch_page("app.py")
+    if st.button(t("comp_btn_home", "🏠  Back to Home"), use_container_width=True): st.switch_page("app.py")
 
 st.markdown("""<style>.stButton button,.stButton button *,.stButton button p,.stButton button span,.stButton button div{color:#fff !important;-webkit-text-fill-color:#fff !important;}</style>""", unsafe_allow_html=True)
-st.markdown('<br><div class="page-footer">Career Device Advisor AI · Compare Devices · Hackathon 2025</div>', unsafe_allow_html=True)
+st.markdown(f'<br><div class="page-footer">{t("comp_footer", "Career Device Advisor AI · Compare Devices · Hackathon 2025")}</div>', unsafe_allow_html=True)

@@ -8,6 +8,11 @@ import sys, os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+if "language" not in st.session_state:
+    st.session_state["language"] = "English"
+
+from utils.translations import t
+
 st.set_page_config(page_title="Recommendations | Device Advisor AI", page_icon="💻",
                    layout="wide", initial_sidebar_state="expanded",
                    menu_items={"Get Help":None,"Report a bug":None,"About":None})
@@ -125,22 +130,34 @@ st.markdown(CSS, unsafe_allow_html=True)
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
+    st.markdown(f"""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
     <div style="display:flex;align-items:center;gap:0.8rem;">
     <div style="font-size:1.8rem;width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;">💻</div>
-    <div><div style="font-size:1rem;font-weight:800;color:#fff !important;letter-spacing:-0.02em;">Device Advisor</div>
-    <div style="font-size:0.68rem;color:#93C5FD !important;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">AI · Gemini</div></div>
+    <div><div style="font-size:1rem;font-weight:800;color:#fff !important;letter-spacing:-0.02em;">{t("nav_title", "Device Advisor")}</div>
+    <div style="font-size:0.68rem;color:#93C5FD !important;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">{t("nav_subtitle", "AI · Gemini")}</div></div>
     </div></div>""", unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">Navigation</div>', unsafe_allow_html=True)
-    st.page_link("app.py",                  label="🏠  Home")
-    st.page_link("pages/recommendation.py", label="💻  Recommendations")
-    st.page_link("pages/comparison.py",     label="⚔️  Compare Devices")
-    st.page_link("pages/about.py",          label="ℹ️  About")
+    
+    # Minimal language selector
+    selected_lang = st.selectbox(
+        "🌐 Language / भाषा / భాష",
+        ["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"],
+        index=["English", "Hindi (हिंदी)", "Telugu (తెలుగు)"].index(st.session_state.get("language", "English")),
+        key="lang_selector"
+    )
+    if selected_lang != st.session_state["language"]:
+        st.session_state["language"] = selected_lang
+        st.rerun()
+
+    st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("nav_header", "Navigation")}</div>', unsafe_allow_html=True)
+    st.page_link("app.py",                  label=t("nav_home", "🏠  Home"))
+    st.page_link("pages/recommendation.py", label=t("nav_recs", "💻  Recommendations"))
+    st.page_link("pages/comparison.py",     label=t("nav_compare", "⚔️  Compare Devices"))
+    st.page_link("pages/about.py",          label=t("nav_about", "ℹ️  About"))
 
 # ── Guard ─────────────────────────────────────────────────────────────────────
 if not st.session_state.get("analyzed"):
-    st.markdown("""<div class="page-banner"><div><div class="pb-label">Recommendations</div><div class="pb-title">Your Device Picks</div></div></div>""", unsafe_allow_html=True)
-    st.info("👈 Please complete your career profile on the **Home** page first, then click **Generate Recommendations**.")
+    st.markdown(f"""<div class="page-banner"><div><div class="pb-label">{t("recommendations", "Recommendations")}</div><div class="pb-title">{t("recs_page_title", "Your Device Picks")}</div></div></div>""", unsafe_allow_html=True)
+    st.info(t("recs_guard_info", "👈 Please complete your career profile on the **Home** page first, then click **Generate Recommendations**."))
     st.stop()
 
 analysis       = st.session_state["analysis"]
@@ -155,18 +172,21 @@ devices = [d for d in devices if d["price"] <= budget * 1.1] or MOCK_DEVICES[:5]
 devices_sorted = sorted(devices, key=lambda d: d.get("match_score",0), reverse=True)
 
 # ── Page Banner ───────────────────────────────────────────────────────────────
+disp_role = t(f"role_{career_role}", career_role)
+disp_duration = t(f"dur_{usage_duration}", usage_duration)
+
 chips_html = "".join([
     f'<div class="pb-chip"><div class="pb-chip-k">{k}</div><div class="pb-chip-v">{v}</div></div>'
-    for k,v in [("Role",career_role),("Budget",fmt_inr(budget)),("Duration",usage_duration),("Score",f"{future_score}/100")]
+    for k,v in [(t("summary_role", "Role"), disp_role), (t("summary_budget", "Budget"), fmt_inr(budget)), (t("summary_duration", "Duration"), disp_duration), (t("future_proof_score", "Score"), f"{future_score}/100")]
 ])
 st.markdown(f"""<div class="page-banner">
-<div><div class="pb-label">AI Analysis Complete</div><div class="pb-title">💻 Your Recommendations</div></div>
+<div><div class="pb-label">{t("recs_banner_label", "AI Analysis Complete")}</div><div class="pb-title">{t("recs_banner_title", "💻 Your Recommendations")}</div></div>
 <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">{chips_html}</div>
 </div>""", unsafe_allow_html=True)
 
 # ── Section A — Recommended Specs ─────────────────────────────────────────────
-st.markdown('<div class="sec-eyebrow">Section A</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">🧠 Recommended Specifications</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_a_eyebrow", "Section A")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("recs_sec_a_title", "🧠 Recommended Specifications")}</div>', unsafe_allow_html=True)
 
 sp_col, reason_col = st.columns([3, 2], gap="large")
 with sp_col:
@@ -181,24 +201,26 @@ with sp_col:
 
 with reason_col:
     st.markdown(f"""<div class="reasoning-box">
-    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.6rem;">🤖 AI Reasoning</div>
-    {analysis.get("reasoning","No reasoning available.")}
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.6rem;">{t("recs_ai_reasoning", "🤖 AI Reasoning")}</div>
+    {analysis.get("reasoning", t("recs_no_reasoning", "No reasoning available."))}
     </div>""", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(f"""<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:1.1rem 1.3rem;">
-    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.7rem;">📈 Future-Proof Score</div>
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.7rem;">{t("recs_future_proof_lbl", "📈 Future-Proof Score")}</div>
     <div style="font-size:2.5rem;font-weight:900;color:#1D4ED8 !important;letter-spacing:-0.03em;line-height:1;">{future_score}<span style="font-size:1rem;color:#64748B !important;">/100</span></div>
     </div>""", unsafe_allow_html=True)
     st.progress(future_score / 100)
+    
+    status_text = t("recs_fp_excellent", "🟢 Excellent — Highly future-proof") if future_score >= 80 else t("recs_fp_good", "🟡 Good — Solid for next few years") if future_score >= 60 else t("recs_fp_moderate", "🔴 Moderate — Consider upgrading soon")
     st.markdown(f"""<div style="text-align:center;font-size:0.8rem;color:{'#16A34A' if future_score>=80 else '#F59E0B' if future_score>=60 else '#DC2626'} !important;font-weight:700;">
-    {'🟢 Excellent — Highly future-proof' if future_score>=80 else '🟡 Good — Solid for next few years' if future_score>=60 else '🔴 Moderate — Consider upgrading soon'}
+    {status_text}
     </div>""", unsafe_allow_html=True)
 
 # ── Section B — Best Match ────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Section B</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">🔥 Best Match For You</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_b_eyebrow", "Section B")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("recs_sec_b_title", "🔥 Best Match For You")}</div>', unsafe_allow_html=True)
 
 best = devices_sorted[0] if devices_sorted else MOCK_DEVICES[4]
 rest = devices_sorted[1:4] if len(devices_sorted) > 1 else MOCK_DEVICES[1:4]
@@ -208,7 +230,7 @@ with bm_col:
     pros_h = "".join(f'<div class="pro-item">✅ {p}</div>' for p in best.get("pros",[])[:3])
     cons_h = "".join(f'<div class="pro-item">⚠️ {c}</div>' for c in best.get("cons",[])[:2])
     st.markdown(f"""<div class="featured-card">
-    <div class="fc-eyebrow">🏆 Top Recommended Pick</div>
+    <div class="fc-eyebrow">{t("recs_top_pick", "🏆 Top Recommended Pick")}</div>
     <div class="fc-name">{best["name"]}</div>
     <div class="fc-brand">{best["brand"]} · {best.get("category","")}</div>
     <div class="fc-price">{fmt_inr(best["price"])}</div>
@@ -218,25 +240,25 @@ with bm_col:
     <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{best["gpu"]}</span></div>
     <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{best["display"]}</span></div>
     <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{best["battery_life"]}</span></div>
-    <div class="fc-score"><span class="fc-score-num">{best.get("match_score",0)}</span><span class="fc-score-lbl">/100 Match</span></div>
+    <div class="fc-score"><span class="fc-score-num">{best.get("match_score",0)}</span><span class="fc-score-lbl">/100 {t("recs_match_score", "Match")}</span></div>
     </div>""", unsafe_allow_html=True)
 
 with details_col:
     st.markdown(f"""<div style="background:#fff;border:1px solid #BFDBFE;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(59,130,246,0.06);margin-bottom:1rem;">
-    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.8rem;">Why This Laptop?</div>
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.8rem;">{t("recs_why_laptop", "Why This Laptop?")}</div>
     {pros_h}
     <div style="margin-top:0.8rem;"></div>
     {cons_h}
     </div>""", unsafe_allow_html=True)
     m1,m2,m3 = st.columns(3)
-    m1.metric("Match Score",    f"{best.get('match_score',0)}/100")
-    m2.metric("Future-Proof",   f"{best.get('future_proof_score',0)}/100")
-    m3.metric("Price",          fmt_inr(best["price"]))
+    m1.metric(t("recs_match_score", "Match Score"),    f"{best.get('match_score',0)}/100")
+    m2.metric(t("recs_future_proof", "Future-Proof"),   f"{best.get('future_proof_score',0)}/100")
+    m3.metric(t("recs_price", "Price"),          fmt_inr(best["price"]))
 
 # ── Section C — Top Devices ────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown('<div class="sec-eyebrow">Section C</div>', unsafe_allow_html=True)
-st.markdown('<div class="sec-heading">💻 Top Recommended Devices</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_c_eyebrow", "Section C")}</div>', unsafe_allow_html=True)
+st.markdown(f'<div class="sec-heading">{t("recs_sec_c_title", "💻 Top Recommended Devices")}</div>', unsafe_allow_html=True)
 
 cols = st.columns(min(len(rest), 3), gap="medium")
 for i, (col, d) in enumerate(zip(cols, rest[:3])):
@@ -252,17 +274,17 @@ for i, (col, d) in enumerate(zip(cols, rest[:3])):
     <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{d["gpu"]}</span></div>
     <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{d["display"]}</span></div>
     <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{d["battery_life"]}</span></div>
-    <div class="lc-score">Match: {d.get("match_score",0)}/100 &nbsp;|&nbsp; Future-Proof: {d.get("future_proof_score",0)}/100</div>
-    <div class="pro-head pro-head-p">Advantages</div>{pros_h}
-    <div class="pro-head pro-head-c">Limitations</div>{cons_h}
+    <div class="lc-score">{t("recs_match_score", "Match")}: {d.get("match_score",0)}/100 &nbsp;|&nbsp; {t("recs_future_proof", "Future-Proof")}: {d.get("future_proof_score",0)}/100</div>
+    <div class="pro-head pro-head-p">{t("recs_advantages", "Advantages")}</div>{pros_h}
+    <div class="pro-head pro-head-c">{t("recs_limitations", "Limitations")}</div>{cons_h}
     </div>""", unsafe_allow_html=True)
 
 # ── CTA ───────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
 _, cta, _ = st.columns([1, 2, 1])
 with cta:
-    if st.button("⚔️  Compare These Devices", use_container_width=True):
+    if st.button(t("recs_btn_compare", "⚔️  Compare These Devices"), use_container_width=True):
         st.switch_page("pages/comparison.py")
 
 st.markdown("""<style>.stButton button,.stButton button *,.stButton button p,.stButton button span,.stButton button div{color:#fff !important;-webkit-text-fill-color:#fff !important;}</style>""", unsafe_allow_html=True)
-st.markdown('<br><div class="page-footer">Career Device Advisor AI · Recommendations · Hackathon 2025</div>', unsafe_allow_html=True)
+st.markdown(f'<br><div class="page-footer">{t("recs_footer", "Career Device Advisor AI · Recommendations · Hackathon 2025")}</div>', unsafe_allow_html=True)
