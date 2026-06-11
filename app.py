@@ -586,24 +586,31 @@ if clicked:
                     provider=provider,
                     api_key=api_key,
                     base_url=base_url,
-                    model=model
+                    model=model,
+                    language=st.session_state.get("language", "English")
                 )
                 if "error" in analysis:
                     raise Exception(analysis["error"])
             except Exception as e:
                 st.toast(f"AI Analysis fallback: {str(e)}", icon="⚠️")
+                mock_reasoning_template = t("mock_reasoning", "Based on your profile as a {role} with a budget of {budget}, these specs will handle {tasks} efficiently while remaining future-proof for {duration}.")
                 analysis = {
                     "recommended_specs": {
-                        "Processor (CPU)": "Intel Core i5/i7 or AMD Ryzen 5/7",
-                        "Memory (RAM)":    "16 GB DDR4/DDR5",
-                        "Storage":         "512 GB NVMe SSD",
-                        "Graphics (GPU)":  "Dedicated GPU preferred",
-                        "Display":         "15.6\" FHD IPS 120Hz+",
-                        "Battery":         "6+ hours",
-                        "Weight":          "Under 2.5 kg",
-                        "Operating System": "Windows 11 Home",
+                        "Processor (CPU)": t("mock_cpu", "Intel Core i5/i7 or AMD Ryzen 5/7"),
+                        "Memory (RAM)":    t("mock_ram", "16 GB DDR4/DDR5"),
+                        "Storage":         t("mock_storage", "512 GB NVMe SSD"),
+                        "Graphics (GPU)":  t("mock_gpu", "Dedicated GPU preferred"),
+                        "Display":         t("mock_display", "15.6\" FHD IPS 120Hz+"),
+                        "Battery":         t("mock_battery", "6+ hours"),
+                        "Weight":          t("mock_weight", "Under 2.5 kg"),
+                        "Operating System": t("mock_os", "Windows 11 Home"),
                     },
-                    "reasoning": f"Based on your profile as a {eng_role} with a budget of {fmt_inr(budget)}, these specs will handle {', '.join(eng_tasks)} efficiently while remaining future-proof for {eng_duration}.",
+                    "reasoning": mock_reasoning_template.format(
+                        role=t(f"role_{eng_role}", eng_role),
+                        budget=fmt_inr(budget),
+                        tasks=", ".join([t(f"task_{task}", task) for task in eng_tasks]),
+                        duration=t(f"dur_{eng_duration}", eng_duration)
+                    ),
                     "future_proof_score": 78,
                     "priority_features": eng_tasks[:4],
                     "warnings": [],

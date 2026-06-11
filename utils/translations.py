@@ -237,7 +237,16 @@ TRANSLATIONS = {
         "about_team1_name": "Team Member 1",
         "about_team2_name": "Team Member 2",
         "about_team3_name": "Team Member 3",
-        "about_team4_name": "Team Member 4"
+        "about_team4_name": "Team Member 4",
+        "mock_cpu": "Intel Core i5/i7 or AMD Ryzen 5/7",
+        "mock_ram": "16 GB DDR4/DDR5",
+        "mock_storage": "512 GB NVMe SSD",
+        "mock_gpu": "Dedicated GPU preferred",
+        "mock_display": "15.6\" FHD IPS 120Hz+",
+        "mock_battery": "6+ hours",
+        "mock_weight": "Under 2.5 kg",
+        "mock_os": "Windows 11 Home",
+        "mock_reasoning": "Based on your profile as a {role} with a budget of {budget}, these specs will handle {tasks} efficiently while remaining future-proof for {duration}."
     },
     "Hindi": {
         # Sidebar / Navigation
@@ -475,7 +484,16 @@ TRANSLATIONS = {
         "about_team1_name": "टीम सदस्य 1",
         "about_team2_name": "टीम सदस्य 2",
         "about_team3_name": "टीम सदस्य 3",
-        "about_team4_name": "टीम सदस्य 4"
+        "about_team4_name": "टीम सदस्य 4",
+        "mock_cpu": "इंटेल कोर i5/i7 या एएमडी रायजन 5/7 (Intel Core i5/i7 or AMD Ryzen 5/7)",
+        "mock_ram": "16 जीबी DDR4/DDR5",
+        "mock_storage": "512 जीबी एनवीएमई एसएसडी (512 GB NVMe SSD)",
+        "mock_gpu": "समर्पित जीपीयू को प्राथमिकता (Dedicated GPU preferred)",
+        "mock_display": "15.6 इंच एफएचडी आईपीएस 120हर्ट्ज+ (15.6\" FHD IPS 120Hz+)",
+        "mock_battery": "6+ घंटे",
+        "mock_weight": "2.5 किग्रा से कम",
+        "mock_os": "विंडोज 11 होम (Windows 11 Home)",
+        "mock_reasoning": "{role} के रूप में आपकी प्रोफ़ाइल और {budget} के बजट के आधार पर, ये विनिर्देश {duration} के लिए भविष्य-सुरक्षित रहते हुए {tasks} को कुशलतापूर्वक संभालेंगे।"
     },
     "Telugu": {
         # Sidebar / Navigation
@@ -713,12 +731,154 @@ TRANSLATIONS = {
         "about_team1_name": "టీమ్ సభ్యుడు 1",
         "about_team2_name": "టీమ్ సభ్యుడు 2",
         "about_team3_name": "టీమ్ సభ్యుడు 3",
-        "about_team4_name": "టీమ్ సభ్యుడు 4"
+        "about_team4_name": "టీమ్ సభ్యుడు 4",
+        "mock_cpu": "ఇంటెల్ కోర్ i5/i7 లేదా ఏఎండీ రైజెన్ 5/7 (Intel Core i5/i7 or AMD Ryzen 5/7)",
+        "mock_ram": "16 GB DDR4/DDR5",
+        "mock_storage": "512 GB NVMe SSD",
+        "mock_gpu": "ప్రత్యేక GPU కి ప్రాధాన్యత (Dedicated GPU preferred)",
+        "mock_display": "15.6 అంగుళాల FHD IPS 120Hz+",
+        "mock_battery": "6+ గంటలు",
+        "mock_weight": "2.5 కేజీల కంటే తక్కువ",
+        "mock_os": "విండోస్ 11 హోమ్ (Windows 11 Home)",
+        "mock_reasoning": "{role}గా మీ ప్రొఫైల్ మరియు {budget} బడ్జెట్ ఆధారంగా, ఈ స్పెసిఫికేషన్‌లు {duration} వరకు ఫ్యూచర్-ప్రూఫ్‌గా ఉంటూ {tasks}ని సమర్థవంతంగా నిర్వహిస్తాయి."
     }
+}
+
+REPLACEMENTS_HN = {
+    "GB RAM": "जीबी रैम",
+    "GB SSD": "जीबी एसएसडी",
+    "Unified": "यूनिफाइड",
+    "hrs": "घंटे",
+    "hr": "घंटा",
+    "hours": "घंटे",
+    "kg": "किग्रा",
+    "Not specified": "निर्दिष्ट नहीं",
+    "Integrated": "एकीकृत",
+    "Graphics": "ग्राफिक्स",
+    "Dedicated": "समर्पित",
+    "preferred": "पसंदीदा",
+    "Under": "से कम",
+    "minimum": "न्यूनतम",
+    "Check exact display and weight before buying": "खरीदने से पहले सटीक डिस्प्ले और वजन की जांच करें",
+    "Efficient graphics": "कुशल ग्राफिक्स",
+    "Dedicated GPU": "समर्पित जीपीयू",
+    "Budget": "बजट",
+    "Value": "मूल्य",
+    "Mid-Range": "मध्यम श्रेणी",
+    "Premium": "प्रीमियम",
+    "Gaming": "गेमिंग",
+    "High-End Gaming": "हाई-एंड गेमिंग",
+    "Ultra Premium": "अल्ट्रा प्रीमियम",
+    "Recommended": "अनुशंसित",
+    "Affordable": "किफायती",
+    "Good battery": "अच्छी बैटरी",
+    "Light": "हल्का",
+    "Integrated GPU": "एकीकृत जीपीयू",
+    "Basic build": "बुनियादी निर्माण",
+    "OLED display": "ओएलईडी डिस्प्ले",
+    "Good value": "अच्छा मूल्य",
+    "Decent CPU": "सभ्य सीपीयू",
+    "Plastic body": "प्लास्टिक बॉडी",
+    "No dGPU": "कोई समर्पित जीपीयू नहीं",
+    "16 GB RAM": "16 जीबी रैम",
+    "Average battery": "औसत बैटरी",
+    "Slightly heavy": "थोड़ा भारी",
+    "1 TB storage": "1 टीबी स्टोरेज",
+    "Long battery": "लंबी बैटरी",
+    "Basic design": "बुनियादी डिजाइन",
+    "Short battery": "कम बैटरी",
+    "Heavier": "अधिक भारी",
+    "Runs warm": "गर्म होता है",
+    "Best battery": "सर्वोत्तम बैटरी",
+    "Silent design": "मौन डिजाइन",
+    "Premium build": "प्रीमियम निर्माण",
+    "macOS only": "केवल macOS",
+    "256 GB base": "256 जीबी बेस",
+    "Costly": "महंगा",
+    "Balanced GPU": "संतुलित जीपीयू",
+    "Moderate GPU": "मध्यम जीपीयू",
+    "QHD display": "QHD डिस्प्ले",
+    "Poor battery": "खराब बैटरी",
+    "Very heavy": "बहुत भारी",
+    "Runs hot": "बहुत गर्म होता है",
+    "XDR display": "XDR डिस्प्ले",
+    "M3 chip": "M3 चिप",
+    "Very expensive": "बहुत महंगा",
+    "Limited RAM": "सीमित रैम",
+    "Windows 11": "विंडोज 11",
+    "Windows/macOS/Linux": "विंडोज/मैकओएस/लिनक्स"
+}
+
+REPLACEMENTS_TE = {
+    "GB RAM": "GB ర్యామ్",
+    "GB SSD": "GB SSD",
+    "Unified": "యూనిఫైడ్",
+    "hrs": "గంటలు",
+    "hr": "గంట",
+    "hours": "గంటలు",
+    "kg": "కేజీలు",
+    "Not specified": "పేర్కొనబడలేదు",
+    "Integrated": "సమీకృత",
+    "Graphics": "గ్రాఫిక్స్",
+    "Dedicated": "ప్రత్యేక",
+    "preferred": "ప్రాధాన్యత",
+    "Under": "కంటే తక్కువ",
+    "minimum": "కనీసం",
+    "Check exact display and weight before buying": "కొనుగోలు చేయడానికి ముందు ఖచ్చితమైన ప్రదర్శన మరియు బరువును తనిఖీ చేయండి",
+    "Efficient graphics": "సమర్థవంతమైన గ్రాఫిక్స్",
+    "Dedicated GPU": "ప్రత్యేక GPU",
+    "Budget": "బడ్జెట్",
+    "Value": "విలువ",
+    "Mid-Range": "మిడ్-రేంజ్",
+    "Premium": "ప్రీమియం",
+    "Gaming": "గేమింగ్",
+    "High-End Gaming": "హై-ఎండ్ గేమింగ్",
+    "Ultra Premium": "అల్ట్రా ప్రీమియం",
+    "Recommended": "సిఫార్సు చేయబడింది",
+    "Affordable": "అందుబాటు ధర",
+    "Good battery": "మంచి బ్యాటరీ",
+    "Light": "తేలికైనది",
+    "Integrated GPU": "సమీకృత GPU",
+    "Basic build": "ప్రాథమిక బిల్డ్",
+    "OLED display": "OLED డిస్ప్లే",
+    "Good value": "మంచి విలువ",
+    "Decent CPU": "మంచి CPU",
+    "Plastic body": "ప్లాస్టిక్ బాడీ",
+    "No dGPU": "ప్రత్యేక GPU లేదు",
+    "16 GB RAM": "16 GB ర్యామ్",
+    "Average battery": "సగటు బ్యాటరీ",
+    "Slightly heavy": "కొద్దిగా బరువు",
+    "1 TB storage": "1 TB స్టోరేజ్",
+    "Long battery": "ఎక్కువ బ్యాటరీ",
+    "Basic design": "సాధారణ డిజైన్",
+    "Short battery": "తక్కువ బ్యాటరీ",
+    "Heavier": "ఎక్కువ బరువు",
+    "Runs warm": "వేడెక్కుతుంది",
+    "Best battery": "అత్యుత్తమ బ్యాటరీ",
+    "Silent design": "నిశ్శబ్ద డిజైన్",
+    "Premium build": "ప్రీమియం బిల్డ్",
+    "macOS only": "macOS మాత్రమే",
+    "256 GB base": "256 GB బేస్",
+    "Costly": "ఖరీదైనది",
+    "Balanced GPU": "సమతుల్య GPU",
+    "Moderate GPU": "మధ్యస్థ GPU",
+    "QHD display": "QHD డిస్ప్లే",
+    "Poor battery": "తక్కువ బ్యాటరీ లైఫ్",
+    "Very heavy": "చాలా బరువు",
+    "Runs hot": "బాగా వేడెక్కుతుంది",
+    "XDR display": "XDR డిస్ప్లే",
+    "M3 chip": "M3 చిప్",
+    "Very expensive": "చాలా ఖరీదైనది",
+    "Limited RAM": "పరిమిత ర్యామ్",
+    "Windows 11": "విండోస్ 11",
+    "Windows/macOS/Linux": "విండోస్/macOS/లైనక్స్"
 }
 
 # Translate function
 def t(key, default=None):
+    if key is None:
+        return default
+        
     # Retrieve language from session state
     lang = st.session_state.get("language", "English")
     # Clean up to simple language keys
@@ -730,8 +890,23 @@ def t(key, default=None):
         lang_key = "English"
 
     lang_dict = TRANSLATIONS.get(lang_key, TRANSLATIONS["English"])
-    translated = lang_dict.get(key, default)
-    if translated is None:
-        # Fallback to English translation dictionary
-        translated = TRANSLATIONS["English"].get(key, key)
-    return translated
+    translated = lang_dict.get(key)
+    
+    # If there is a direct translation key, use it
+    if translated is not None:
+        return translated
+
+    # Otherwise, fall back to default or key
+    val = default if default is not None else key
+    if not isinstance(val, str):
+        return val
+
+    # Apply replacement dictionary for dynamic string parts if not English
+    if lang_key == "Hindi":
+        for k, v in REPLACEMENTS_HN.items():
+            val = val.replace(k, v)
+    elif lang_key == "Telugu":
+        for k, v in REPLACEMENTS_TE.items():
+            val = val.replace(k, v)
+
+    return val

@@ -15,12 +15,20 @@ class TestAIEngine(unittest.TestCase):
 
         mock_response = MagicMock()
         mock_response.parsed = UserRequirementsAnalysis(
-            user_profile="CSE Student",
-            primary_use_cases=["Coding", "Android Development", "AI Learning"],
-            performance_level="High",
-            gpu_needed=True,
-            priority=["RAM", "CPU", "GPU"],
-            usage_category="Programming + AI"
+            recommended_specs={
+                "Processor (CPU)": "Intel Core i7",
+                "Memory (RAM)": "16 GB DDR5",
+                "Storage": "512 GB SSD",
+                "Graphics (GPU)": "NVIDIA RTX 4060",
+                "Display": "15.6\" FHD",
+                "Battery": "6+ hours",
+                "Weight": "Under 2kg",
+                "Operating System": "Windows 11"
+            },
+            reasoning="Suitable for developer tasks",
+            future_proof_score=85,
+            priority_features=["CPU", "RAM"],
+            warnings=[]
         )
         mock_client.models.generate_content.return_value = mock_response
 
@@ -33,10 +41,8 @@ class TestAIEngine(unittest.TestCase):
         )
 
         # Verify
-        self.assertEqual(result["user_profile"], "CSE Student")
-        self.assertEqual(result["performance_level"], "High")
-        self.assertTrue(result["gpu_needed"])
-        self.assertEqual(result["usage_category"], "Programming + AI")
+        self.assertEqual(result["future_proof_score"], 85)
+        self.assertEqual(result["recommended_specs"]["Processor (CPU)"], "Intel Core i7")
         self.assertNotIn("error", result)
 
         # Verify the generate_content call
@@ -52,8 +58,7 @@ class TestAIEngine(unittest.TestCase):
             tasks="taking notes, web browsing"
         )
         self.assertIn("error", result)
-        self.assertEqual(result["user_profile"], "Unknown")
-        self.assertEqual(result["usage_category"], "Office Work")
+        self.assertEqual(result["error"], "GEMINI_API_KEY is not set.")
 
 
 if __name__ == "__main__":

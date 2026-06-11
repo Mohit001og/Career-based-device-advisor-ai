@@ -170,7 +170,7 @@ st.markdown("<br>", unsafe_allow_html=True)
 h1, hm, h2 = st.columns([5, 1, 5])
 with h1:
     st.markdown(f"""<div class="dev-hdr-a">
-    <div class="dh-brand-a">{dev_a["brand"]} · {dev_a.get("category","")}</div>
+    <div class="dh-brand-a">{dev_a["brand"]} · {t(dev_a.get("category",""), dev_a.get("category",""))}</div>
     <div class="dh-name-a">{dev_a["name"]}</div>
     <div class="dh-price-a">{fmt_inr(dev_a["price"])}</div>
     </div>""", unsafe_allow_html=True)
@@ -178,7 +178,7 @@ with hm:
     st.markdown('<div style="display:flex;align-items:center;justify-content:center;height:130px;"><div class="vs-badge">VS</div></div>', unsafe_allow_html=True)
 with h2:
     st.markdown(f"""<div class="dev-hdr-b">
-    <div class="dh-brand-b">{dev_b["brand"]} · {dev_b.get("category","")}</div>
+    <div class="dh-brand-b">{dev_b["brand"]} · {t(dev_b.get("category",""), dev_b.get("category",""))}</div>
     <div class="dh-name-b">{dev_b["name"]}</div>
     <div class="dh-price-b">{fmt_inr(dev_b["price"])}</div>
     </div>""", unsafe_allow_html=True)
@@ -205,8 +205,8 @@ for label, field, lib in FIELDS:
                 if (lib and na<nb) or (not lib and na>nb): ca,cb,ia="cmp-win-a","cmp-lose","✅ "; a_wins+=1
                 else: ca,cb,ib="cmp-lose","cmp-win-b","✅ "; b_wins+=1
         except: pass
-    da = fmt_inr(va) if field=="price" else va
-    db = fmt_inr(vb) if field=="price" else vb
+    da = fmt_inr(va) if field=="price" else t(str(va), str(va))
+    db = fmt_inr(vb) if field=="price" else t(str(vb), str(vb))
     c1,cm,c2 = st.columns([5,1.2,5])
     with c1: st.markdown(f'<div class="cmp-a {ca}">{ia}{da}</div>', unsafe_allow_html=True)
     with cm: st.markdown(f'<div class="cmp-lbl">{label}</div>', unsafe_allow_html=True)

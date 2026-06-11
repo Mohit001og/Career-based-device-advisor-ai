@@ -193,10 +193,22 @@ with sp_col:
     st.markdown('<div class="spec-card">', unsafe_allow_html=True)
     ICONS = {"Processor (CPU)":"⬡","Memory (RAM)":"▣","Storage":"▤","Graphics (GPU)":"◈",
              "Display":"▭","Battery":"⊟","Weight":"⊙","Operating System":"⊞"}
+    KEY_MAP = {
+        "Processor (CPU)": t("CPU", "Processor (CPU)"),
+        "Memory (RAM)": t("RAM", "Memory (RAM)"),
+        "Storage": t("Storage", "Storage"),
+        "Graphics (GPU)": t("GPU", "Graphics (GPU)"),
+        "Display": t("Display", "Display"),
+        "Battery": t("Battery", "Battery"),
+        "Weight": t("Weight", "Weight"),
+        "Operating System": t("OS", "Operating System")
+    }
     for key, val in analysis.get("recommended_specs", {}).items():
+        disp_key = KEY_MAP.get(key, t(key, key))
+        disp_val = t(str(val), str(val))
         st.markdown(f"""<div class="spec-row">
-        <span class="spec-key">{ICONS.get(key,'·')} {key}</span>
-        <span class="spec-val">{val}</span></div>""", unsafe_allow_html=True)
+        <span class="spec-key">{ICONS.get(key,'·')} {disp_key}</span>
+        <span class="spec-val">{disp_val}</span></div>""", unsafe_allow_html=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
 with reason_col:
@@ -227,19 +239,19 @@ rest = devices_sorted[1:4] if len(devices_sorted) > 1 else MOCK_DEVICES[1:4]
 
 bm_col, details_col = st.columns([2, 3], gap="large")
 with bm_col:
-    pros_h = "".join(f'<div class="pro-item">✅ {p}</div>' for p in best.get("pros",[])[:3])
-    cons_h = "".join(f'<div class="pro-item">⚠️ {c}</div>' for c in best.get("cons",[])[:2])
+    pros_h = "".join(f'<div class="pro-item">✅ {t(p, p)}</div>' for p in best.get("pros",[])[:3])
+    cons_h = "".join(f'<div class="pro-item">⚠️ {t(c, c)}</div>' for c in best.get("cons",[])[:2])
     st.markdown(f"""<div class="featured-card">
     <div class="fc-eyebrow">{t("recs_top_pick", "🏆 Top Recommended Pick")}</div>
     <div class="fc-name">{best["name"]}</div>
-    <div class="fc-brand">{best["brand"]} · {best.get("category","")}</div>
+    <div class="fc-brand">{best["brand"]} · {t(best.get("category",""), best.get("category",""))}</div>
     <div class="fc-price">{fmt_inr(best["price"])}</div>
     <div style="height:1px;background:rgba(255,255,255,0.15);margin:0.7rem 0;"></div>
-    <div class="fc-spec"><span class="fc-spec-icon">⬡</span><span class="fc-spec-text">{best["cpu"]}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">▣</span><span class="fc-spec-text">{best["ram"]}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{best["gpu"]}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{best["display"]}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{best["battery_life"]}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⬡</span><span class="fc-spec-text">{t(best["cpu"], best["cpu"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▣</span><span class="fc-spec-text">{t(best["ram"], best["ram"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{t(best["gpu"], best["gpu"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{t(best["display"], best["display"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{t(best["battery_life"], best["battery_life"])}</span></div>
     <div class="fc-score"><span class="fc-score-num">{best.get("match_score",0)}</span><span class="fc-score-lbl">/100 {t("recs_match_score", "Match")}</span></div>
     </div>""", unsafe_allow_html=True)
 
@@ -262,18 +274,18 @@ st.markdown(f'<div class="sec-heading">{t("recs_sec_c_title", "💻 Top Recommen
 
 cols = st.columns(min(len(rest), 3), gap="medium")
 for i, (col, d) in enumerate(zip(cols, rest[:3])):
-    pros_h = "".join(f'<div class="pro-item">✅ {p}</div>' for p in d.get("pros",[])[:2])
-    cons_h = "".join(f'<div class="pro-item">⚠️ {c}</div>' for c in d.get("cons",[])[:1])
+    pros_h = "".join(f'<div class="pro-item">✅ {t(p, p)}</div>' for p in d.get("pros",[])[:2])
+    cons_h = "".join(f'<div class="pro-item">⚠️ {t(c, c)}</div>' for c in d.get("cons",[])[:1])
     col.markdown(f"""<div class="laptop-card" style="animation-delay:{i*0.08}s;">
-    <div class="lc-brand">{d["brand"]} · {d.get("category","")}</div>
+    <div class="lc-brand">{d["brand"]} · {t(d.get("category",""), d.get("category",""))}</div>
     <div class="lc-name">{d["name"]}</div>
     <div class="lc-price">{fmt_inr(d["price"])}</div>
     <div class="lc-divider"></div>
-    <div class="lc-spec"><span class="lc-si">⬡</span><span class="lc-st">{d["cpu"]}</span></div>
-    <div class="lc-spec"><span class="lc-si">▣</span><span class="lc-st">{d["ram"]}</span></div>
-    <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{d["gpu"]}</span></div>
-    <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{d["display"]}</span></div>
-    <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{d["battery_life"]}</span></div>
+    <div class="lc-spec"><span class="lc-si">⬡</span><span class="lc-st">{t(d["cpu"], d["cpu"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">▣</span><span class="lc-st">{t(d["ram"], d["ram"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{t(d["gpu"], d["gpu"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{t(d["display"], d["display"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{t(d["battery_life"], d["battery_life"])}</span></div>
     <div class="lc-score">{t("recs_match_score", "Match")}: {d.get("match_score",0)}/100 &nbsp;|&nbsp; {t("recs_future_proof", "Future-Proof")}: {d.get("future_proof_score",0)}/100</div>
     <div class="pro-head pro-head-p">{t("recs_advantages", "Advantages")}</div>{pros_h}
     <div class="pro-head pro-head-c">{t("recs_limitations", "Limitations")}</div>{cons_h}

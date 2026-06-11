@@ -43,7 +43,8 @@ def analyze_user_requirements(
     provider: str = "gemini",
     api_key: str = "",
     base_url: str = "http://localhost:11434",
-    model: str = "llama3"
+    model: str = "llama3",
+    language: str = "English"
 ) -> Dict[str, Any]:
     """
     Analyzes user requirement parameters using Gemini API and returns a structured profile analysis.
@@ -53,6 +54,7 @@ def analyze_user_requirements(
         budget: Maximum budget in USD.
         usage_duration: Average duration of usage (hours/day or years).
         tasks: Specific tasks and software tools the user will run.
+        language: The target language for the output text fields.
 
     Returns:
         Structured analysis dictionary conforming to UserRequirementsAnalysis schema.
@@ -63,6 +65,8 @@ def analyze_user_requirements(
         f"- Budget: {budget}\n"
         f"- Usage Duration: {usage_duration}\n"
         f"- Tasks: {tasks}\n"
+        f"\n"
+        f"IMPORTANT: You must write the text values of all output JSON fields (specifically the values of the keys under 'recommended_specs', the 'reasoning' explanation, any 'warnings', and 'priority_features') in this language: {language}."
     )
 
     if provider.lower() == "ollama":
