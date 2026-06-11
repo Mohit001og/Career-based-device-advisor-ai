@@ -1,0 +1,267 @@
+"""
+Recommendations Page — Career Device Advisor AI
+"""
+import streamlit as st
+import pandas as pd
+import plotly.graph_objects as go
+import sys, os
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+st.set_page_config(page_title="Recommendations | Device Advisor AI", page_icon="💻",
+                   layout="wide", initial_sidebar_state="expanded",
+                   menu_items={"Get Help":None,"Report a bug":None,"About":None})
+
+def fmt_inr(n):
+    s = str(int(n)); last3 = s[-3:]; rest = s[:-3]
+    parts = []
+    while len(rest) > 2: parts.insert(0, rest[-2:]); rest = rest[:-2]
+    if rest: parts.insert(0, rest)
+    return "₹" + (",".join(parts) + "," if parts else "") + last3
+
+MOCK_DEVICES = [
+    {"name":"Lenovo IdeaPad Slim 3","brand":"Lenovo","category":"Budget","price":37990,"cpu":"AMD Ryzen 5 5500U","ram":"8 GB DDR4","storage":"512 GB SSD","gpu":"AMD Radeon Graphics","display":"15.6\" FHD IPS","battery_life":"8 hrs","weight":"1.65 kg","os":"Windows 11","match_score":72,"future_proof_score":65,"pros":["Affordable","Good battery","Light"],"cons":["Integrated GPU","Basic build"]},
+    {"name":"ASUS VivoBook 15 OLED","brand":"ASUS","category":"Value","price":49990,"cpu":"Intel Core i5-1235U","ram":"8 GB DDR4","storage":"512 GB NVMe","gpu":"Intel Iris Xe","display":"15.6\" FHD OLED","battery_life":"7 hrs","weight":"1.8 kg","os":"Windows 11","match_score":75,"future_proof_score":70,"pros":["OLED display","Good value","Decent CPU"],"cons":["Plastic body","No dGPU"]},
+    {"name":"HP Pavilion 15","brand":"HP","category":"Mid-Range","price":64990,"cpu":"Intel Core i5-12500H","ram":"16 GB DDR4","storage":"512 GB NVMe","gpu":"NVIDIA MX550 (2 GB)","display":"15.6\" FHD IPS 144Hz","battery_life":"7 hrs","weight":"2.04 kg","os":"Windows 11","match_score":80,"future_proof_score":74,"pros":["Dedicated GPU","16 GB RAM","144Hz"],"cons":["Average battery","Slightly heavy"]},
+    {"name":"Dell Inspiron 15 5000","brand":"Dell","category":"Mid-Range","price":72990,"cpu":"Intel Core i7-1255U","ram":"16 GB DDR4","storage":"1 TB SSD","gpu":"Intel Iris Xe","display":"15.6\" FHD IPS","battery_life":"9 hrs","weight":"1.76 kg","os":"Windows 11","match_score":82,"future_proof_score":76,"pros":["1 TB storage","Long battery","16 GB RAM"],"cons":["No dGPU","Basic design"]},
+    {"name":"ASUS TUF Gaming F15","brand":"ASUS","category":"Gaming","price":89990,"cpu":"Intel Core i5-12500H","ram":"16 GB DDR5","storage":"512 GB NVMe","gpu":"NVIDIA RTX 3050 (4 GB)","display":"15.6\" FHD IPS 144Hz","battery_life":"5 hrs","weight":"2.2 kg","os":"Windows 11","match_score":85,"future_proof_score":80,"pros":["RTX 3050","144Hz display","DDR5"],"cons":["Short battery","Heavier","Runs warm"]},
+    {"name":"Apple MacBook Air M2","brand":"Apple","category":"Premium","price":114900,"cpu":"Apple M2 (8-core)","ram":"8 GB Unified","storage":"256 GB SSD","gpu":"Apple GPU (8-core)","display":"13.6\" Liquid Retina","battery_life":"18 hrs","weight":"1.24 kg","os":"macOS Ventura","match_score":88,"future_proof_score":85,"pros":["Best battery","Silent design","Premium build"],"cons":["macOS only","256 GB base","Costly"]},
+    {"name":"Lenovo Legion 5 Gen 7","brand":"Lenovo","category":"Gaming","price":119990,"cpu":"AMD Ryzen 5 6600H","ram":"16 GB DDR5","storage":"512 GB NVMe","gpu":"NVIDIA RTX 3060 (6 GB)","display":"15.6\" FHD IPS 165Hz","battery_life":"6 hrs","weight":"2.4 kg","os":"Windows 11","match_score":90,"future_proof_score":84,"pros":["RTX 3060","165Hz","Good value gaming"],"cons":["Heavy","Average battery"]},
+    {"name":"HP Envy 15","brand":"HP","category":"Premium","price":134990,"cpu":"Intel Core i7-12700H","ram":"16 GB DDR5","storage":"1 TB NVMe","gpu":"NVIDIA RTX 3050 Ti (4 GB)","display":"15.6\" FHD OLED 120Hz","battery_life":"8 hrs","weight":"1.99 kg","os":"Windows 11","match_score":87,"future_proof_score":82,"pros":["OLED display","1 TB storage","Balanced GPU"],"cons":["Moderate GPU","Price"]},
+    {"name":"ASUS ROG Strix G15","brand":"ASUS","category":"High-End Gaming","price":149990,"cpu":"AMD Ryzen 9 6900HX","ram":"16 GB DDR5","storage":"1 TB NVMe","gpu":"NVIDIA RTX 3070 Ti (8 GB)","display":"15.6\" QHD IPS 165Hz","battery_life":"4 hrs","weight":"2.3 kg","os":"Windows 11","match_score":93,"future_proof_score":88,"pros":["RTX 3070 Ti","QHD display","Ryzen 9"],"cons":["Poor battery","Very heavy","Runs hot"]},
+    {"name":"Apple MacBook Pro 14\" M3","brand":"Apple","category":"Ultra Premium","price":194900,"cpu":"Apple M3 (8-core)","ram":"8 GB Unified","storage":"512 GB SSD","gpu":"Apple GPU (10-core)","display":"14.2\" Liquid Retina XDR","battery_life":"17 hrs","weight":"1.55 kg","os":"macOS Sonoma","match_score":96,"future_proof_score":92,"pros":["XDR display","M3 chip","Long battery"],"cons":["macOS only","Very expensive","Limited RAM"]},
+]
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+* { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji' !important; box-sizing:border-box; }
+[data-testid="stDeployButton"],[data-testid="stToolbar"],
+[data-testid="stSidebarNavItems"],section[data-testid="stSidebar"] ul:not([data-testid="stPageLink"]),
+#MainMenu,footer,header { display:none !important; visibility:hidden !important; }
+.stApp { background:#EFF6FF; min-height:100vh; }
+.main .block-container { background:transparent; padding:1.5rem 2.5rem 3rem; }
+[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); }
+[data-testid="stSidebar"] * { color:#F0F9FF !important; }
+[data-testid="stSidebar"] strong { color:#fff !important; }
+[data-testid="stSidebar"] [data-testid="stPageLink"] a,
+[data-testid="stSidebar"] [data-testid="stPageLink"] p,
+[data-testid="stSidebar"] [data-testid="stPageLink"] span { color:#E0F2FE !important; -webkit-text-fill-color:#E0F2FE !important; font-size:0.93rem !important; font-weight:600 !important; transition:all 0.2s !important; }
+[data-testid="stSidebar"] [data-testid="stPageLink"]:hover a,
+[data-testid="stSidebar"] [data-testid="stPageLink"]:hover p,
+[data-testid="stSidebar"] [data-testid="stPageLink"]:hover span { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
+.stApp p { color:#334155; }
+.stApp li { color:#334155; }
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6 { color:#1E3A8A !important; }
+.stApp strong { color:#1E3A8A !important; }
+.stButton button { background:linear-gradient(135deg,#1D4ED8,#3B82F6) !important; color:#fff !important; border:none !important; border-radius:10px !important; font-weight:700 !important; box-shadow:0 4px 18px rgba(29,78,216,0.35) !important; transition:all 0.25s !important; }
+.stButton button *, .stButton button p, .stButton button span, .stButton button div { color:#fff !important; -webkit-text-fill-color:#fff !important; font-weight:700 !important; }
+.stButton button:hover { background:linear-gradient(135deg,#1E40AF,#2563EB) !important; transform:translateY(-2px) !important; }
+[data-testid="stMetric"] { background:#fff; border:1px solid #BFDBFE; border-radius:12px; padding:1rem 1.2rem; box-shadow:0 2px 12px rgba(59,130,246,0.08); transition:all 0.2s; }
+[data-testid="stMetric"]:hover { box-shadow:0 6px 24px rgba(59,130,246,0.16); transform:translateY(-2px); }
+[data-testid="stMetricLabel"] { color:#3B82F6 !important; font-size:0.72rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; }
+[data-testid="stMetricValue"] { color:#1E3A8A !important; font-weight:900 !important; }
+.stProgress > div > div { background:linear-gradient(90deg,#1D4ED8,#3B82F6) !important; border-radius:99px !important; }
+.stProgress > div { background:#DBEAFE !important; border-radius:99px !important; }
+.stDataFrame { border-radius:12px; overflow:hidden; border:1px solid #BFDBFE; }
+::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#EFF6FF; }
+::-webkit-scrollbar-thumb { background:#93C5FD; border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:#3B82F6; }
+
+.page-banner { background:linear-gradient(135deg,#1E3A8A,#1D4ED8 60%,#3B82F6); border-radius:16px; padding:1.75rem 2.5rem; margin-bottom:2rem; box-shadow:0 6px 30px rgba(29,78,216,0.25); display:flex; align-items:center; justify-content:space-between; }
+.pb-label { font-size:0.68rem !important; font-weight:700 !important; color:rgba(255,255,255,0.6) !important; text-transform:uppercase; letter-spacing:0.18em; margin-bottom:0.4rem; }
+.pb-title { font-size:1.7rem !important; font-weight:900 !important; color:#fff !important; letter-spacing:-0.03em; }
+.pb-chip { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:0.5rem 1rem; text-align:center; min-width:90px; transition:all 0.2s; }
+.pb-chip:hover { background:rgba(255,255,255,0.22); }
+.pb-chip-k { font-size:0.6rem !important; font-weight:700 !important; color:rgba(255,255,255,0.6) !important; text-transform:uppercase; letter-spacing:0.1em; }
+.pb-chip-v { font-size:0.9rem !important; font-weight:800 !important; color:#fff !important; margin-top:2px; }
+.sec-eyebrow { font-size:0.68rem !important; font-weight:700 !important; letter-spacing:0.2em; text-transform:uppercase; color:#3B82F6 !important; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; }
+.sec-eyebrow::before { content:''; display:inline-block; width:18px; height:2px; background:linear-gradient(90deg,#1D4ED8,#3B82F6); border-radius:2px; }
+.sec-heading { font-size:1.3rem !important; font-weight:800 !important; color:#1E3A8A !important; margin:0 0 1.25rem !important; letter-spacing:-0.02em; }
+.spec-card { background:#fff; border:1px solid #BFDBFE; border-radius:14px; padding:1.5rem; box-shadow:0 2px 12px rgba(59,130,246,0.06); transition:all 0.2s; animation:fadeUp 0.45s ease both; }
+.spec-card:hover { box-shadow:0 8px 28px rgba(59,130,246,0.14); border-color:#93C5FD; }
+.spec-row { display:flex; align-items:flex-start; padding:0.65rem 0.5rem; border-bottom:1px solid #F0F7FF; border-radius:6px; transition:background 0.15s; }
+.spec-row:last-child { border-bottom:none; }
+.spec-row:hover { background:#F0F7FF; }
+.spec-key { min-width:180px; font-size:0.72rem !important; font-weight:700 !important; color:#3B82F6 !important; text-transform:uppercase; letter-spacing:0.08em; padding-top:2px; }
+.spec-val { font-size:0.88rem !important; color:#1E3A8A !important; font-weight:600 !important; line-height:1.45; }
+.featured-card { background:linear-gradient(145deg,#1E3A8A,#1D4ED8); border-radius:16px; padding:2rem; box-shadow:0 10px 40px rgba(29,78,216,0.3); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
+.featured-card::before { content:''; position:absolute; top:-60px; right:-60px; width:200px; height:200px; border:2px solid rgba(255,255,255,0.07); border-radius:50%; }
+.stApp .featured-card *, .stApp .featured-card span, .stApp .featured-card div { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
+.stApp .featured-card .fc-price { color: #BAE6FD !important; -webkit-text-fill-color: #BAE6FD !important; }
+.fc-eyebrow { font-size:0.62rem !important; font-weight:700 !important; color:rgba(255,255,255,0.55) !important; text-transform:uppercase; letter-spacing:0.2em; margin-bottom:0.5rem; }
+.fc-name   { font-size:1.1rem !important; font-weight:900 !important; color:#fff !important; letter-spacing:-0.02em; line-height:1.2; }
+.fc-brand  { font-size:0.7rem !important; color:rgba(255,255,255,0.55) !important; margin-top:0.25rem; }
+.fc-price  { font-size:1.9rem !important; font-weight:900 !important; color:#fff !important; letter-spacing:-0.03em; margin:0.7rem 0; }
+.fc-spec   { display:flex; gap:0.45rem; margin:0.28rem 0; align-items:flex-start; }
+.fc-spec-icon { font-size:0.78rem; color:rgba(255,255,255,0.55) !important; margin-top:1px; flex-shrink:0; }
+.fc-spec-text { font-size:0.76rem !important; color:rgba(255,255,255,0.82) !important; line-height:1.4; }
+.fc-score { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:0.4rem 0.9rem; margin-top:0.75rem; }
+.fc-score-num { font-size:1.1rem !important; font-weight:900 !important; color:#fff !important; }
+.fc-score-lbl { font-size:0.65rem !important; color:rgba(255,255,255,0.6) !important; font-weight:600 !important; text-transform:uppercase; letter-spacing:0.08em; }
+.laptop-card { background:#fff; border:1px solid #BFDBFE; border-radius:14px; padding:1.3rem; height:100%; transition:all 0.25s; box-shadow:0 2px 10px rgba(59,130,246,0.06); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
+.laptop-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#1D4ED8,#3B82F6); transform:scaleX(0); transform-origin:left; transition:transform 0.3s; }
+.laptop-card:hover { box-shadow:0 10px 32px rgba(59,130,246,0.18); transform:translateY(-4px); border-color:#93C5FD; }
+.laptop-card:hover::before { transform:scaleX(1); }
+.lc-brand { font-size:0.6rem !important; font-weight:700 !important; color:#3B82F6 !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
+.lc-name  { font-size:0.88rem !important; font-weight:800 !important; color:#1E3A8A !important; line-height:1.25; margin-bottom:0.5rem; letter-spacing:-0.01em; }
+.lc-price { font-size:1.3rem !important; font-weight:900 !important; color:#1D4ED8 !important; letter-spacing:-0.02em; margin-bottom:0.6rem; }
+.lc-divider { height:1px; background:#EFF6FF; margin:0.6rem 0; }
+.lc-spec  { display:flex; gap:0.4rem; margin:0.25rem 0; align-items:flex-start; }
+.stApp .lc-si    { font-size:0.75rem; color:#3B82F6 !important; -webkit-text-fill-color: #3B82F6 !important; margin-top:1px; flex-shrink:0; }
+.stApp .lc-st    { font-size:0.75rem !important; color:#475569 !important; -webkit-text-fill-color: #475569 !important; font-weight: 600 !important; line-height:1.4; }
+.lc-score { background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:0.22rem 0.65rem; font-size:0.73rem !important; font-weight:700 !important; color:#1D4ED8 !important; display:inline-block; margin-top:0.6rem; }
+.pro-head { font-size:0.6rem !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.1em; margin:0.7rem 0 0.25rem; }
+.pro-head-p { color:#16A34A !important; }
+.pro-head-c { color:#DC2626 !important; }
+.pro-item   { font-size:0.74rem !important; color:#475569 !important; margin:0.12rem 0; }
+.reasoning-box { background:#fff; border:1px solid #BFDBFE; border-left:4px solid #1D4ED8; border-radius:0 12px 12px 0; padding:1.25rem 1.5rem; font-size:0.9rem !important; color:#334155 !important; line-height:1.8; animation:fadeUp 0.5s ease both; }
+.page-footer { text-align:center; padding:2rem 0 0.5rem; border-top:2px solid #DBEAFE; margin-top:2rem; font-size:0.76rem !important; color:#94A3B8 !important; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+</style>"""
+
+st.markdown(CSS, unsafe_allow_html=True)
+
+# ── Sidebar ───────────────────────────────────────────────────────────────────
+with st.sidebar:
+    st.markdown("""<div style="padding:1.5rem 0 1.25rem;border-bottom:1px solid rgba(255,255,255,0.15);margin-bottom:1.25rem;">
+    <div style="display:flex;align-items:center;gap:0.8rem;">
+    <div style="font-size:1.8rem;width:44px;height:44px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;">💻</div>
+    <div><div style="font-size:1rem;font-weight:800;color:#fff !important;letter-spacing:-0.02em;">Device Advisor</div>
+    <div style="font-size:0.68rem;color:#93C5FD !important;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;">AI · Gemini</div></div>
+    </div></div>""", unsafe_allow_html=True)
+    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">Navigation</div>', unsafe_allow_html=True)
+    st.page_link("app.py",                  label="🏠  Home")
+    st.page_link("pages/recommendation.py", label="💻  Recommendations")
+    st.page_link("pages/comparison.py",     label="⚔️  Compare Devices")
+    st.page_link("pages/about.py",          label="ℹ️  About")
+
+# ── Guard ─────────────────────────────────────────────────────────────────────
+if not st.session_state.get("analyzed"):
+    st.markdown("""<div class="page-banner"><div><div class="pb-label">Recommendations</div><div class="pb-title">Your Device Picks</div></div></div>""", unsafe_allow_html=True)
+    st.info("👈 Please complete your career profile on the **Home** page first, then click **Generate Recommendations**.")
+    st.stop()
+
+analysis       = st.session_state["analysis"]
+devices        = st.session_state.get("devices") or MOCK_DEVICES
+career_role    = st.session_state.get("career_role","")
+budget         = st.session_state.get("budget", 75000)
+usage_duration = st.session_state.get("usage_duration","2 Years")
+future_score   = analysis.get("future_proof_score", 78)
+
+# Filter devices by budget
+devices = [d for d in devices if d["price"] <= budget * 1.1] or MOCK_DEVICES[:5]
+devices_sorted = sorted(devices, key=lambda d: d.get("match_score",0), reverse=True)
+
+# ── Page Banner ───────────────────────────────────────────────────────────────
+chips_html = "".join([
+    f'<div class="pb-chip"><div class="pb-chip-k">{k}</div><div class="pb-chip-v">{v}</div></div>'
+    for k,v in [("Role",career_role),("Budget",fmt_inr(budget)),("Duration",usage_duration),("Score",f"{future_score}/100")]
+])
+st.markdown(f"""<div class="page-banner">
+<div><div class="pb-label">AI Analysis Complete</div><div class="pb-title">💻 Your Recommendations</div></div>
+<div style="display:flex;gap:0.8rem;flex-wrap:wrap;">{chips_html}</div>
+</div>""", unsafe_allow_html=True)
+
+# ── Section A — Recommended Specs ─────────────────────────────────────────────
+st.markdown('<div class="sec-eyebrow">Section A</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-heading">🧠 Recommended Specifications</div>', unsafe_allow_html=True)
+
+sp_col, reason_col = st.columns([3, 2], gap="large")
+with sp_col:
+    st.markdown('<div class="spec-card">', unsafe_allow_html=True)
+    ICONS = {"Processor (CPU)":"⬡","Memory (RAM)":"▣","Storage":"▤","Graphics (GPU)":"◈",
+             "Display":"▭","Battery":"⊟","Weight":"⊙","Operating System":"⊞"}
+    for key, val in analysis.get("recommended_specs", {}).items():
+        st.markdown(f"""<div class="spec-row">
+        <span class="spec-key">{ICONS.get(key,'·')} {key}</span>
+        <span class="spec-val">{val}</span></div>""", unsafe_allow_html=True)
+    st.markdown('</div>', unsafe_allow_html=True)
+
+with reason_col:
+    st.markdown(f"""<div class="reasoning-box">
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.6rem;">🤖 AI Reasoning</div>
+    {analysis.get("reasoning","No reasoning available.")}
+    </div>""", unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(f"""<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:1.1rem 1.3rem;">
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.7rem;">📈 Future-Proof Score</div>
+    <div style="font-size:2.5rem;font-weight:900;color:#1D4ED8 !important;letter-spacing:-0.03em;line-height:1;">{future_score}<span style="font-size:1rem;color:#64748B !important;">/100</span></div>
+    </div>""", unsafe_allow_html=True)
+    st.progress(future_score / 100)
+    st.markdown(f"""<div style="text-align:center;font-size:0.8rem;color:{'#16A34A' if future_score>=80 else '#F59E0B' if future_score>=60 else '#DC2626'} !important;font-weight:700;">
+    {'🟢 Excellent — Highly future-proof' if future_score>=80 else '🟡 Good — Solid for next few years' if future_score>=60 else '🔴 Moderate — Consider upgrading soon'}
+    </div>""", unsafe_allow_html=True)
+
+# ── Section B — Best Match ────────────────────────────────────────────────────
+st.markdown("<br>", unsafe_allow_html=True)
+st.markdown('<div class="sec-eyebrow">Section B</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-heading">🔥 Best Match For You</div>', unsafe_allow_html=True)
+
+best = devices_sorted[0] if devices_sorted else MOCK_DEVICES[4]
+rest = devices_sorted[1:4] if len(devices_sorted) > 1 else MOCK_DEVICES[1:4]
+
+bm_col, details_col = st.columns([2, 3], gap="large")
+with bm_col:
+    pros_h = "".join(f'<div class="pro-item">✅ {p}</div>' for p in best.get("pros",[])[:3])
+    cons_h = "".join(f'<div class="pro-item">⚠️ {c}</div>' for c in best.get("cons",[])[:2])
+    st.markdown(f"""<div class="featured-card">
+    <div class="fc-eyebrow">🏆 Top Recommended Pick</div>
+    <div class="fc-name">{best["name"]}</div>
+    <div class="fc-brand">{best["brand"]} · {best.get("category","")}</div>
+    <div class="fc-price">{fmt_inr(best["price"])}</div>
+    <div style="height:1px;background:rgba(255,255,255,0.15);margin:0.7rem 0;"></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⬡</span><span class="fc-spec-text">{best["cpu"]}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▣</span><span class="fc-spec-text">{best["ram"]}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{best["gpu"]}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{best["display"]}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{best["battery_life"]}</span></div>
+    <div class="fc-score"><span class="fc-score-num">{best.get("match_score",0)}</span><span class="fc-score-lbl">/100 Match</span></div>
+    </div>""", unsafe_allow_html=True)
+
+with details_col:
+    st.markdown(f"""<div style="background:#fff;border:1px solid #BFDBFE;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(59,130,246,0.06);margin-bottom:1rem;">
+    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.8rem;">Why This Laptop?</div>
+    {pros_h}
+    <div style="margin-top:0.8rem;"></div>
+    {cons_h}
+    </div>""", unsafe_allow_html=True)
+    m1,m2,m3 = st.columns(3)
+    m1.metric("Match Score",    f"{best.get('match_score',0)}/100")
+    m2.metric("Future-Proof",   f"{best.get('future_proof_score',0)}/100")
+    m3.metric("Price",          fmt_inr(best["price"]))
+
+# ── Section C — Top Devices ────────────────────────────────────────────────────
+st.markdown("<br>", unsafe_allow_html=True)
+st.markdown('<div class="sec-eyebrow">Section C</div>', unsafe_allow_html=True)
+st.markdown('<div class="sec-heading">💻 Top Recommended Devices</div>', unsafe_allow_html=True)
+
+cols = st.columns(min(len(rest), 3), gap="medium")
+for i, (col, d) in enumerate(zip(cols, rest[:3])):
+    pros_h = "".join(f'<div class="pro-item">✅ {p}</div>' for p in d.get("pros",[])[:2])
+    cons_h = "".join(f'<div class="pro-item">⚠️ {c}</div>' for c in d.get("cons",[])[:1])
+    col.markdown(f"""<div class="laptop-card" style="animation-delay:{i*0.08}s;">
+    <div class="lc-brand">{d["brand"]} · {d.get("category","")}</div>
+    <div class="lc-name">{d["name"]}</div>
+    <div class="lc-price">{fmt_inr(d["price"])}</div>
+    <div class="lc-divider"></div>
+    <div class="lc-spec"><span class="lc-si">⬡</span><span class="lc-st">{d["cpu"]}</span></div>
+    <div class="lc-spec"><span class="lc-si">▣</span><span class="lc-st">{d["ram"]}</span></div>
+    <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{d["gpu"]}</span></div>
+    <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{d["display"]}</span></div>
+    <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{d["battery_life"]}</span></div>
+    <div class="lc-score">Match: {d.get("match_score",0)}/100 &nbsp;|&nbsp; Future-Proof: {d.get("future_proof_score",0)}/100</div>
+    <div class="pro-head pro-head-p">Advantages</div>{pros_h}
+    <div class="pro-head pro-head-c">Limitations</div>{cons_h}
+    </div>""", unsafe_allow_html=True)
+
+# ── CTA ───────────────────────────────────────────────────────────────────────
+st.markdown("<br>", unsafe_allow_html=True)
+_, cta, _ = st.columns([1, 2, 1])
+with cta:
+    if st.button("⚔️  Compare These Devices", use_container_width=True):
+        st.switch_page("pages/comparison.py")
+
+st.markdown("""<style>.stButton button,.stButton button *,.stButton button p,.stButton button span,.stButton button div{color:#fff !important;-webkit-text-fill-color:#fff !important;}</style>""", unsafe_allow_html=True)
+st.markdown('<br><div class="page-footer">Career Device Advisor AI · Recommendations · Hackathon 2025</div>', unsafe_allow_html=True)
