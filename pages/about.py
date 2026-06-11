@@ -10,11 +10,13 @@ st.set_page_config(page_title="About | Device Advisor AI", page_icon="ℹ️",
 CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 * { font-family:'Inter',-apple-system,sans-serif !important; box-sizing:border-box; }
-[data-testid="stDeployButton"],[data-testid="stToolbar"],[data-testid="stSidebarNav"],
-[data-testid="stSidebarNavItems"],section[data-testid="stSidebar"] ul,#MainMenu,footer,header { display:none !important; visibility:hidden !important; }
+.material-icons,.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp { font-family:'Material Symbols Rounded','Material Symbols Outlined','Material Icons' !important; font-weight:normal !important; font-style:normal !important; letter-spacing:normal !important; text-transform:none !important; }
+[data-testid="stDeployButton"],[data-testid="stToolbar"],#MainMenu,footer { display:none !important; visibility:hidden !important; }
+[data-testid="stHeader"] { background:transparent !important; }
 .stApp { background:#EFF6FF; min-height:100vh; }
 .main .block-container { background:transparent; padding:1.5rem 2.5rem 3rem; }
-[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); }
+[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
+[data-testid="stSidebarCollapseButton"] { display:none !important; }
 [data-testid="stSidebar"] * { color:#F0F9FF !important; }
 [data-testid="stSidebar"] strong { color:#fff !important; }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a,

@@ -31,22 +31,65 @@ def fmt_inr(n: int) -> str:
     return "₹" + ",".join(parts) + "," + last3
 
 # ─── CSS ─────────────────────────────────────────────────────────────────────
+def device_record_for_ui(device: dict) -> dict:
+    """Convert recommendation-engine fields into the card fields used by pages."""
+
+    ram = int(device.get("ram", 0) or 0)
+    storage = int(device.get("storage", 0) or 0)
+    battery = int(device.get("battery", 0) or 0)
+    future_score = int(device.get("future_proof_score", 70) or 70)
+    match_score = int(min(99, max(60, round(float(device.get("suitability_score", future_score) or future_score)))))
+    gpu = str(device.get("gpu", "Integrated Graphics"))
+    has_discrete_gpu = any(token in gpu.lower() for token in ("nvidia", "rtx", "gtx", "radeon rx", "arc a"))
+
+    return {
+        "name": device.get("name", "Unknown Laptop"),
+        "brand": device.get("brand", "Unknown"),
+        "category": device.get("category", "Recommended"),
+        "price": int(device.get("price", 0) or 0),
+        "cpu": device.get("cpu", "Modern CPU"),
+        "ram": f"{ram} GB RAM",
+        "storage": f"{storage} GB SSD",
+        "gpu": gpu,
+        "display": "Full HD display",
+        "battery_life": f"{battery} hrs",
+        "weight": "Not specified",
+        "os": "Windows/macOS/Linux",
+        "match_score": match_score,
+        "future_proof_score": future_score,
+        "pros": [
+            f"{ram} GB RAM",
+            f"{storage} GB SSD",
+            "Dedicated GPU" if has_discrete_gpu else "Efficient graphics",
+        ],
+        "cons": ["Check exact display and weight before buying"],
+    }
+
+
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 /* ── Reset & Base ── */
 * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji' !important; box-sizing: border-box; }
+.material-icons,
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp {
+    font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
+    font-weight: normal !important;
+    font-style: normal !important;
+    letter-spacing: normal !important;
+    text-transform: none !important;
+}
 
 /* ── Hide Streamlit chrome ── */
 [data-testid="stDeployButton"]   { display: none !important; }
 [data-testid="stToolbar"]        { display: none !important; }
-[data-testid="stSidebarNav"]     { display: none !important; }
-[data-testid="stSidebarNavItems"]{ display: none !important; }
-section[data-testid="stSidebar"] ul { display: none !important; }
+
 #MainMenu                        { display: none !important; }
 footer                           { display: none !important; }
-header                           { visibility: hidden !important; }
+[data-testid="stHeader"]         { background: transparent !important; }
 
 /* ── App Background ── */
 .stApp { background: #EFF6FF; min-height: 100vh; }
@@ -57,7 +100,14 @@ header                           { visibility: hidden !important; }
     background: #1E3A8A !important;
     border-right: none;
     box-shadow: 4px 0 24px rgba(30,58,138,0.18);
+    min-width: 19rem !important;
+    width: 19rem !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: translateX(0) !important;
+    z-index: 999 !important;
 }
+[data-testid="stSidebarCollapseButton"] { display: none !important; }
 [data-testid="stSidebar"] * { color: #F0F9FF !important; }
 [data-testid="stSidebar"] strong { color: #ffffff !important; }
 
@@ -232,9 +282,13 @@ div[data-baseweb="slider"] > div > div { background: #1D4ED8 !important; }
 
 /* ── Form card ── */
 .form-card {
-    background: #ffffff; border: 1px solid #BFDBFE; border-radius: 16px;
-    padding: 1.75rem; box-shadow: 0 2px 16px rgba(59,130,246,0.08);
-    transition: box-shadow 0.2s, border-color 0.2s;
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    min-height: auto;
+    height: auto;
+    box-shadow: none;
 }
 .form-card:hover { box-shadow: 0 6px 28px rgba(59,130,246,0.14); border-color: #93C5FD; }
 .form-section-head {
@@ -327,6 +381,16 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown('<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">AI Settings</div>', unsafe_allow_html=True)
+    with st.expander("⚙️ Configure AI Provider", expanded=False):
+        provider = st.selectbox("Provider", ["Gemini", "Ollama"], key="ai_provider")
+        if provider == "Gemini":
+            st.text_input("API Key (BYOK)", type="password", placeholder="Optional (uses .env if blank)", key="gemini_api_key")
+        else:
+            st.text_input("Ollama Base URL", value="http://localhost:11434", key="ollama_base_url")
+            st.text_input("Ollama Model", value="llama3", key="ollama_model")
+
 
 # ─── Hero Section ─────────────────────────────────────────────────────────────
 st.markdown("""
@@ -388,16 +452,16 @@ with left:
     st.markdown('<div class="form-card">', unsafe_allow_html=True)
 
     st.markdown('<div class="form-section-head">👤 Career Role</div>', unsafe_allow_html=True)
-    career_role = st.selectbox("Select your career role", CAREER_ROLES, key="career_role",
+    career_role = st.selectbox("Select your career role", CAREER_ROLES, key="career_role_input",
                                 label_visibility="collapsed")
 
     st.markdown('<div class="form-section-head">📅 Usage Duration</div>', unsafe_allow_html=True)
     usage_duration = st.selectbox("How long will you use this device?", DURATIONS,
-                                   index=1, key="usage_duration", label_visibility="collapsed")
+                                   index=1, key="usage_duration_input", label_visibility="collapsed")
 
     st.markdown('<div class="form-section-head">💰 Budget (₹)</div>', unsafe_allow_html=True)
     budget = st.slider("budget_slider", 30000, 200000, 75000, step=5000,
-                       label_visibility="collapsed", key="budget")
+                       label_visibility="collapsed", key="budget_input")
 
     if budget < 50000:      tier, tier_color = "Entry Level", "#64748B"
     elif budget < 80000:    tier, tier_color = "Mid Range",   "#3B82F6"
@@ -422,7 +486,7 @@ with right:
 
     selected_tasks = st.multiselect(
         "tasks", TASKS, default=["Coding"],
-        label_visibility="collapsed", key="selected_tasks",
+        label_visibility="collapsed", key="selected_tasks_input",
     )
 
     if selected_tasks:
@@ -462,11 +526,28 @@ if clicked:
         st.session_state["usage_duration"] = usage_duration
         st.session_state["selected_tasks"] = selected_tasks
 
-        with st.spinner("🤖 Analysing your requirements with Gemini AI…"):
+        with st.spinner(f"🤖 Analysing your requirements with {st.session_state.get('ai_provider', 'Gemini')} AI…"):
             try:
-                from utils.ai_engine import analyze_requirements
-                analysis = analyze_requirements(role_clean, budget, usage_duration, selected_tasks)
+                from utils.ai_engine import analyze_user_requirements
+                provider = st.session_state.get("ai_provider", "Gemini")
+                api_key = st.session_state.get("gemini_api_key", "")
+                base_url = st.session_state.get("ollama_base_url", "http://localhost:11434")
+                model = st.session_state.get("ollama_model", "llama3")
+                
+                analysis = analyze_user_requirements(
+                    career_role=role_clean,
+                    budget=budget,
+                    usage_duration=usage_duration,
+                    tasks=", ".join(selected_tasks),
+                    provider=provider,
+                    api_key=api_key,
+                    base_url=base_url,
+                    model=model
+                )
+                if "error" in analysis:
+                    raise Exception(analysis["error"])
             except Exception as e:
+                st.toast(f"AI Analysis fallback: {str(e)}", icon="⚠️")
                 analysis = {
                     "recommended_specs": {
                         "Processor (CPU)": "Intel Core i5/i7 or AMD Ryzen 5/7",
@@ -486,8 +567,12 @@ if clicked:
 
         with st.spinner("💻 Curating the best laptops for your budget…"):
             try:
+                from backend.services import infer_recommendation_inputs
                 from utils.recommendation_engine import recommend_devices
-                devices = recommend_devices(analysis["recommended_specs"], budget, role_clean)
+
+                min_ram, preferred_cpu, gpu_required = infer_recommendation_inputs(role_clean, selected_tasks)
+                recommendations = recommend_devices(budget, min_ram, preferred_cpu, gpu_required)
+                devices = [device_record_for_ui(device) for device in recommendations.to_dict(orient="records")]
             except Exception:
                 devices = []
 

@@ -18,7 +18,8 @@ sample_result = analyze_user_requirements(
     career_role="Computer Science Student",
     budget=1500.0,
     usage_duration="3 years",
-    tasks="Coding in VS Code, training basic machine learning models, running Docker containers"
+    tasks="Coding in VS Code, training basic machine learning models, running Docker containers",
+    provider="gemini"
 )
 
 # Output results

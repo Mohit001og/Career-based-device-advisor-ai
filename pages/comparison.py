@@ -31,11 +31,13 @@ ALL_DEVICES = [
 CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 * { font-family:'Inter',-apple-system,sans-serif !important; box-sizing:border-box; }
-[data-testid="stDeployButton"],[data-testid="stToolbar"],[data-testid="stSidebarNav"],
-[data-testid="stSidebarNavItems"],section[data-testid="stSidebar"] ul,#MainMenu,footer,header { display:none !important; visibility:hidden !important; }
+.material-icons,.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp { font-family:'Material Symbols Rounded','Material Symbols Outlined','Material Icons' !important; font-weight:normal !important; font-style:normal !important; letter-spacing:normal !important; text-transform:none !important; }
+[data-testid="stDeployButton"],[data-testid="stToolbar"],#MainMenu,footer { display:none !important; visibility:hidden !important; }
+[data-testid="stHeader"] { background:transparent !important; }
 .stApp { background:#EFF6FF; min-height:100vh; }
 .main .block-container { background:transparent; padding:1.5rem 2.5rem 3rem; }
-[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); }
+[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
+[data-testid="stSidebarCollapseButton"] { display:none !important; }
 [data-testid="stSidebar"] * { color:#F0F9FF !important; }
 [data-testid="stSidebar"] strong { color:#fff !important; }
 [data-testid="stSidebar"] [data-testid="stPageLink"] a,
@@ -103,6 +105,142 @@ div[data-baseweb="select"] > div:hover { border-color:#3B82F6 !important; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
+
+PROFESSIONAL_TEXT_CSS = """<style>
+* {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    letter-spacing: 0 !important;
+}
+.stApp { color:#1E293B !important; }
+.stApp p, .stApp li, .stApp span { color:#334155; }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 {
+    color:#172554 !important;
+}
+label {
+    color:#172554 !important;
+    font-size:0.9rem !important;
+    font-weight:700 !important;
+}
+div[data-baseweb="select"] > div {
+    background:#FFFFFF !important;
+    border:1px solid #93C5FD !important;
+    border-radius:10px !important;
+    min-height:48px !important;
+}
+div[data-baseweb="select"] * {
+    color:#0F172A !important;
+    -webkit-text-fill-color:#0F172A !important;
+    font-weight:600 !important;
+}
+.page-banner {
+    border-radius:14px !important;
+    padding:2rem 2.6rem !important;
+    box-shadow:0 10px 34px rgba(29,78,216,0.22) !important;
+}
+.pb-label {
+    color:#BFDBFE !important;
+    font-size:0.72rem !important;
+    font-weight:800 !important;
+    text-transform:uppercase !important;
+}
+.pb-title {
+    color:#FFFFFF !important;
+    font-size:1.9rem !important;
+    font-weight:800 !important;
+    line-height:1.2 !important;
+}
+.pb-sub {
+    color:#DBEAFE !important;
+    font-size:0.96rem !important;
+    line-height:1.6 !important;
+    max-width:760px;
+}
+.sec-eyebrow {
+    color:#2563EB !important;
+    font-size:0.72rem !important;
+    font-weight:800 !important;
+    text-transform:uppercase !important;
+}
+.sec-heading {
+    color:#172554 !important;
+    font-size:1.35rem !important;
+    font-weight:800 !important;
+}
+.vs-badge {
+    background:#2563EB !important;
+    box-shadow:0 8px 20px rgba(37,99,235,0.28) !important;
+    animation:none !important;
+}
+.dev-hdr-a {
+    border-radius:12px !important;
+    box-shadow:0 8px 24px rgba(29,78,216,0.22) !important;
+}
+.dev-hdr-b {
+    border:1.5px solid #93C5FD !important;
+    border-radius:12px !important;
+    box-shadow:0 4px 16px rgba(59,130,246,0.08) !important;
+}
+.dh-brand-a, .wc-eyebrow {
+    color:#BFDBFE !important;
+    font-size:0.72rem !important;
+    font-weight:800 !important;
+}
+.dh-brand-b {
+    color:#2563EB !important;
+    font-size:0.72rem !important;
+    font-weight:800 !important;
+}
+.dh-name-a, .dh-name-b {
+    font-size:1rem !important;
+    font-weight:800 !important;
+    line-height:1.35 !important;
+}
+.dh-name-b { color:#172554 !important; }
+.dh-price-a {
+    color:#DBEAFE !important;
+    font-size:1.6rem !important;
+    font-weight:800 !important;
+}
+.dh-price-b {
+    color:#1D4ED8 !important;
+    font-size:1.6rem !important;
+    font-weight:800 !important;
+}
+.cmp-a, .cmp-b {
+    font-size:0.9rem !important;
+    line-height:1.45 !important;
+}
+.cmp-neutral {
+    background:#F8FAFF !important;
+    border:1px solid #DBEAFE !important;
+    color:#1E293B !important;
+}
+.cmp-lose {
+    background:#F8FAFC !important;
+    color:#64748B !important;
+}
+.cmp-lbl {
+    color:#2563EB !important;
+    font-size:0.7rem !important;
+    font-weight:800 !important;
+    text-transform:uppercase !important;
+}
+.winner-card {
+    border-radius:14px !important;
+}
+.wc-trophy { display:none !important; }
+.wc-name {
+    font-size:1.5rem !important;
+    font-weight:800 !important;
+    line-height:1.2 !important;
+}
+.wc-reason {
+    color:#E0F2FE !important;
+    font-size:0.92rem !important;
+    line-height:1.7 !important;
+}
+</style>"""
+st.markdown(PROFESSIONAL_TEXT_CSS, unsafe_allow_html=True)
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
