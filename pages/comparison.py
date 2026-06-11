@@ -8,7 +8,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 if "language" not in st.session_state:
     st.session_state["language"] = "English"
 
-from utils.translations import t
+import importlib
+import utils.translations
+importlib.reload(utils.translations)
+from utils.translations import t, get_theme_css, translate_text
 
 st.set_page_config(page_title="Compare Devices | Device Advisor AI", page_icon="⚔️",
                    layout="wide", initial_sidebar_state="expanded",
@@ -35,65 +38,50 @@ ALL_DEVICES = [
 
 CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-* { font-family:'Inter',-apple-system,sans-serif !important; box-sizing:border-box; letter-spacing:0 !important; }
+
+html, body, [data-testid="stAppViewContainer"], .stApp { font-family:'Inter',-apple-system,sans-serif !important; }
+.stApp p, .stApp li, .stApp label, .stApp button, .stApp input, .stApp select, .stApp textarea { font-family:'Inter',-apple-system,sans-serif !important; }
+* { box-sizing:border-box; letter-spacing:0 !important; }
 .material-icons,.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp { font-family:'Material Symbols Rounded','Material Symbols Outlined','Material Icons' !important; font-weight:normal !important; font-style:normal !important; letter-spacing:normal !important; text-transform:none !important; }
 [data-testid="stDeployButton"],[data-testid="stToolbar"],#MainMenu,footer { display:none !important; visibility:hidden !important; }
 [data-testid="stHeader"] { background:transparent !important; }
-.stApp { background:#F8FAFC; min-height:100vh; color:#1E293B !important; }
+.stApp { min-height:100vh; }
 .main .block-container { background:transparent; padding:1.5rem 2.5rem 3rem; }
-[data-testid="stSidebar"] { background:#0F172A !important; border-right:none; box-shadow:4px 0 24px rgba(15,23,42,0.15); min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
+[data-testid="stSidebar"] { border-right:none; min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
 [data-testid="stSidebarCollapseButton"] { display:none !important; }
-[data-testid="stSidebar"] * { color:#F0F9FF !important; }
-[data-testid="stSidebar"] strong { color:#fff !important; }
-[data-testid="stSidebar"] [data-testid="stPageLink"] a,
-[data-testid="stSidebar"] [data-testid="stPageLink"] p,
-[data-testid="stSidebar"] [data-testid="stPageLink"] span { color:#CBD5E1 !important; -webkit-text-fill-color:#CBD5E1 !important; font-size:0.95rem !important; font-weight:600 !important; transition:all 0.2s !important; }
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover a,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover p,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover span { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
-.stApp p, .stApp li, .stApp span { color:#475569; }
-.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6 { color:#0F172A !important; font-weight:800 !important; letter-spacing:-0.02em !important; }
-.stApp strong { color:#0F172A !important; font-weight:700 !important; }
-label { color:#0F172A !important; font-weight:700 !important; font-size:0.9rem !important; }
-.stButton button { background:#2563EB !important; color:#fff !important; border:none !important; border-radius:10px !important; font-weight:700 !important; box-shadow:0 4px 18px rgba(37,99,235,0.25) !important; transition:all 0.25s !important; }
-.stButton button *, .stButton button p, .stButton button span, .stButton button div { color:#fff !important; -webkit-text-fill-color:#fff !important; font-weight:700 !important; }
-.stButton button:hover { background:#1D4ED8 !important; transform:translateY(-2px) !important; }
-div[data-baseweb="select"] > div { background:#fff !important; border-color:#E2E8F0 !important; border-radius:10px !important; min-height:48px !important; }
-div[data-baseweb="select"] > div:hover { border-color:#94A3B8 !important; }
-[data-testid="stMetric"] { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:1rem 1.2rem; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s; }
-[data-testid="stMetric"]:hover { box-shadow:0 6px 24px rgba(15,23,42,0.08); transform:translateY(-2px); border-color:#CBD5E1; }
-[data-testid="stMetricLabel"] { color:#2563EB !important; font-size:0.72rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; }
-[data-testid="stMetricValue"] { color:#0F172A !important; font-weight:900 !important; }
-.stProgress > div > div { background:#2563EB !important; border-radius:99px !important; }
-.stProgress > div { background:#E2E8F0 !important; border-radius:99px !important; }
-::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#EFF6FF; }
-::-webkit-scrollbar-thumb { background:#93C5FD; border-radius:4px; }
-::-webkit-scrollbar-thumb:hover { background:#3B82F6; }
 
-.page-banner { background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%); border-radius:14px; padding:2rem 2.5rem; margin-bottom:2rem; box-shadow:0 10px 30px rgba(15,23,42,0.15); }
-.pb-label { font-size:0.68rem !important; font-weight:800 !important; color:#CBD5E1 !important; text-transform:uppercase; letter-spacing:0.18em; margin-bottom:0.4rem; }
-.pb-title { font-size:1.7rem !important; font-weight:900 !important; color:#fff !important; letter-spacing:-0.03em; }
-.pb-sub { font-size:0.88rem !important; color:#94A3B8 !important; margin-top:0.3rem; }
+/* Structural CSS and unique layouts for comparison */
+div[data-baseweb="select"] > div { min-height:48px !important; }
+
+.page-banner { border-radius:14px; padding:2rem 2.5rem; margin-bottom:2rem; }
+.pb-label { font-size:0.68rem !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.18em; margin-bottom:0.4rem; }
+.pb-title { font-size:1.7rem !important; font-weight:900 !important; letter-spacing:-0.03em; }
+.pb-sub { font-size:0.88rem !important; margin-top:0.3rem; }
+
 .sec-eyebrow { font-size:0.68rem !important; font-weight:800 !important; letter-spacing:0.2em; text-transform:uppercase; color:#2563EB !important; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; }
 .sec-eyebrow::before { content:''; display:inline-block; width:18px; height:2px; background:#2563EB; border-radius:2px; }
-.sec-heading { font-size:1.3rem !important; font-weight:800 !important; color:#0F172A !important; margin:0 0 1.25rem !important; letter-spacing:-0.02em; }
+.sec-heading { font-size:1.3rem !important; font-weight:800 !important; margin:0 0 1.25rem !important; letter-spacing:-0.02em; }
+
 .vs-badge { width:48px; height:48px; background:#2563EB; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.9rem !important; font-weight:900 !important; color:#fff !important; -webkit-text-fill-color:#fff !important; box-shadow:0 8px 20px rgba(37,99,235,0.28); }
+
 .dev-hdr-a { background:#0F172A; border-radius:12px; padding:1.4rem; text-align:center; box-shadow:0 8px 24px rgba(15,23,42,0.15); transition:all 0.25s; }
-.dev-hdr-b { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:1.4rem; text-align:center; box-shadow:0 4px 16px rgba(15,23,42,0.04); transition:all 0.25s; }
+.dev-hdr-b { border-radius:12px; padding:1.4rem; text-align:center; transition:all 0.25s; }
 .dev-hdr-a:hover, .dev-hdr-b:hover { transform:translateY(-3px); }
+
 .dh-brand-a { font-size:0.65rem !important; font-weight:800 !important; color:#CBD5E1 !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
 .dh-name-a { font-size:0.9rem !important; font-weight:800 !important; color:#fff !important; line-height:1.2; }
 .dh-price-a { font-size:1.5rem !important; font-weight:900 !important; color:#BAE6FD !important; letter-spacing:-0.02em; margin-top:0.4rem; }
-.dh-brand-b { font-size:0.65rem !important; font-weight:800 !important; color:#2563EB !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
-.dh-name-b { font-size:0.9rem !important; font-weight:800 !important; color:#0F172A !important; line-height:1.2; }
-.dh-price-b { font-size:1.5rem !important; font-weight:900 !important; color:#2563EB !important; letter-spacing:-0.02em; margin-top:0.4rem; }
+.dh-brand-b { font-size:0.65rem !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
+.dh-name-b { font-size:0.9rem !important; font-weight:800 !important; line-height:1.2; }
+.dh-price-b { font-size:1.5rem !important; font-weight:900 !important; letter-spacing:-0.02em; margin-top:0.4rem; }
+
 .cmp-row { display:flex; align-items:center; gap:0.5rem; margin:3px 0; }
 .cmp-a, .cmp-b { flex:2; padding:0.6rem 0.85rem; text-align:center; border-radius:8px; font-size:0.84rem !important; transition:all 0.15s; }
 .cmp-win-a { background:#2563EB; color:#fff !important; font-weight:700 !important; }
 .cmp-win-b { background:#1D4ED8; color:#fff !important; font-weight:700 !important; }
-.cmp-lose { background:#F8FAFC; color:#64748B !important; font-size:0.8rem !important; }
-.cmp-neutral { background:#F1F5F9; color:#334155 !important; border:1px solid #E2E8F0; }
-.cmp-lbl { flex:1; text-align:center; font-size:0.62rem !important; font-weight:800 !important; color:#2563EB !important; text-transform:uppercase; letter-spacing:0.1em; padding-top:0.6rem; }
+.cmp-lose { color:#64748B !important; font-size:0.8rem !important; }
+.cmp-lbl { flex:1; text-align:center; font-size:0.62rem !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.1em; padding-top:0.6rem; }
+
 .winner-card { background:#0F172A; border-radius:14px; padding:2.5rem; text-align:center; box-shadow:0 12px 30px rgba(15,23,42,0.15); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
 .winner-card::before { content:''; position:absolute; top:-60px; right:-60px; width:200px; height:200px; border:2px solid rgba(255,255,255,0.07); border-radius:50%; }
 .stApp .winner-card *, .stApp .winner-card span, .stApp .winner-card div { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
@@ -104,10 +92,20 @@ div[data-baseweb="select"] > div:hover { border-color:#94A3B8 !important; }
 .wc-brand { font-size:0.78rem !important; color:#94A3B8 !important; margin-top:0.25rem; }
 .wc-price { font-size:1.2rem !important; font-weight:800 !important; color:#BAE6FD !important; margin:0.6rem 0; }
 .wc-reason { font-size:0.84rem !important; color:#E0F2FE !important; line-height:1.65; max-width:380px; margin:0 auto; }
-.page-footer { text-align:center; padding:2rem 0 0.5rem; border-top:2px solid #DBEAFE; margin-top:2rem; font-size:0.76rem !important; color:#94A3B8 !important; }
+
+.page-footer { text-align:center; padding:2rem 0 0.5rem; margin-top:2rem; font-size:0.76rem !important; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 </style>"""
 st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(get_theme_css(), unsafe_allow_html=True)
+
+# Dynamic Theme selector (positioned fixed via CSS)
+current_theme = st.session_state.get("theme_mode", "Light")
+theme_toggle = st.toggle("🌙 " + t("dark_mode", "Dark Mode"), value=(current_theme == "Dark"), key="theme_toggle")
+new_theme = "Dark" if theme_toggle else "Light"
+if new_theme != current_theme:
+    st.session_state["theme_mode"] = new_theme
+    st.rerun()
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
@@ -205,8 +203,8 @@ for label, field, lib in FIELDS:
                 if (lib and na<nb) or (not lib and na>nb): ca,cb,ia="cmp-win-a","cmp-lose","✅ "; a_wins+=1
                 else: ca,cb,ib="cmp-lose","cmp-win-b","✅ "; b_wins+=1
         except: pass
-    da = fmt_inr(va) if field=="price" else t(str(va), str(va))
-    db = fmt_inr(vb) if field=="price" else t(str(vb), str(vb))
+    da = fmt_inr(va) if field=="price" else translate_text(str(va))
+    db = fmt_inr(vb) if field=="price" else translate_text(str(vb))
     c1,cm,c2 = st.columns([5,1.2,5])
     with c1: st.markdown(f'<div class="cmp-a {ca}">{ia}{da}</div>', unsafe_allow_html=True)
     with cm: st.markdown(f'<div class="cmp-lbl">{label}</div>', unsafe_allow_html=True)
@@ -238,29 +236,49 @@ def est(d):
 
 sa,sb=est(dev_a),est(dev_b)
 rc, bc = st.columns(2, gap="large")
+is_dark = st.session_state.get("theme_mode", "Light") == "Dark"
+radar_bgcolor = "rgba(30,41,59,0.9)" if is_dark else "rgba(239,246,255,0.9)"
+radar_gridcolor = "#334155" if is_dark else "#DBEAFE"
+radar_tickfont_color = "#94A3B8" if is_dark else "#475569"
+radar_title_color = "#38BDF8" if is_dark else "#3B82F6"
+radar_legend_font_color = "#F1F5F9" if is_dark else "#334155"
+radar_legend_bgcolor = "rgba(30,41,59,0.9)" if is_dark else "rgba(255,255,255,0.9)"
+radar_legend_bordercolor = "#334155" if is_dark else "#BFDBFE"
+
+bar_plot_bgcolor = "#1E293B" if is_dark else "#F0F7FF"
+bar_gridcolor = "#334155" if is_dark else "#DBEAFE"
+bar_linecolor = "#475569" if is_dark else "#BFDBFE"
+bar_axis_tickfont_color = "#94A3B8" if is_dark else "#475569"
+bar_text_color = "#E2E8F0" if is_dark else "#334155"
+bar_title_color = "#38BDF8" if is_dark else "#3B82F6"
+bar_legend_font_color = "#F1F5F9" if is_dark else "#334155"
+bar_legend_bgcolor = "rgba(30,41,59,0.9)" if is_dark else "rgba(255,255,255,0.9)"
+bar_legend_bordercolor = "#334155" if is_dark else "#BFDBFE"
+
 with rc:
     fig=go.Figure()
     fig.add_trace(go.Scatterpolar(r=sa+[sa[0]],theta=DIMS+[DIMS[0]],fill="toself",
         fillcolor="rgba(29,78,216,0.15)",line=dict(color="#1D4ED8",width=2.5),marker=dict(color="#1D4ED8",size=6),name=dev_a["name"][:22]))
     fig.add_trace(go.Scatterpolar(r=sb+[sb[0]],theta=DIMS+[DIMS[0]],fill="toself",
         fillcolor="rgba(59,130,246,0.08)",line=dict(color="#93C5FD",width=2,dash="dot"),marker=dict(color="#93C5FD",size=6),name=dev_b["name"][:22]))
-    fig.update_layout(polar=dict(radialaxis=dict(visible=True,range=[0,100],tickfont=dict(color="#94A3B8",size=8),gridcolor="#DBEAFE"),
-        angularaxis=dict(tickfont=dict(color="#475569",size=10),gridcolor="#DBEAFE"),bgcolor="rgba(239,246,255,0.9)"),
-        paper_bgcolor="rgba(0,0,0,0)",legend=dict(font=dict(color="#334155",size=10),bgcolor="rgba(255,255,255,0.9)",bordercolor="#BFDBFE",borderwidth=1),
-        height=380,margin=dict(t=30,b=30,l=50,r=50),title=dict(text=t("comp_radar_title", "Capability Radar"),font=dict(color="#3B82F6",size=12,family="Inter")))
+    fig.update_layout(polar=dict(radialaxis=dict(visible=True,range=[0,100],tickfont=dict(color="#94A3B8",size=8),gridcolor=radar_gridcolor),
+        angularaxis=dict(tickfont=dict(color=radar_tickfont_color,size=10),gridcolor=radar_gridcolor),bgcolor=radar_bgcolor),
+        paper_bgcolor="rgba(0,0,0,0)",legend=dict(font=dict(color=radar_legend_font_color,size=10),bgcolor=radar_legend_bgcolor,bordercolor=radar_legend_bordercolor,borderwidth=1),
+        height=380,margin=dict(t=30,b=30,l=50,r=50),title=dict(text=t("comp_radar_title", "Capability Radar"),font=dict(color=radar_title_color,size=12,family="Inter")))
     st.plotly_chart(fig, use_container_width=True)
+
 with bc:
     df_b=pd.DataFrame({"Dimension":DIMS*2,"Score":sa+sb,"Device":[dev_a["name"][:20]]*6+[dev_b["name"][:20]]*6})
     import plotly.express as px
     fig2=px.bar(df_b,x="Dimension",y="Score",color="Device",barmode="group",
         color_discrete_map={dev_a["name"][:20]:"#1D4ED8",dev_b["name"][:20]:"#93C5FD"},text="Score")
-    fig2.update_traces(texttemplate="%{text}",textposition="outside",textfont=dict(size=9,color="#334155"),marker_line_width=0)
-    fig2.update_layout(paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor="#F0F7FF",
-        font=dict(color="#475569",family="Inter"),
-        xaxis=dict(gridcolor="#DBEAFE",tickfont=dict(size=9,color="#475569"),linecolor="#BFDBFE"),
-        yaxis=dict(range=[0,115],gridcolor="#DBEAFE",tickfont=dict(size=9),linecolor="#BFDBFE"),
-        legend=dict(font=dict(color="#334155",size=10),bgcolor="rgba(255,255,255,0.9)",bordercolor="#BFDBFE",borderwidth=1,title=None),
-        height=380,margin=dict(t=15,b=10),title=dict(text=t("comp_breakdown_title", "Score Breakdown"),font=dict(color="#3B82F6",size=12,family="Inter")))
+    fig2.update_traces(texttemplate="%{text}",textposition="outside",textfont=dict(size=9,color=bar_text_color),marker_line_width=0)
+    fig2.update_layout(paper_bgcolor="rgba(0,0,0,0)",plot_bgcolor=bar_plot_bgcolor,
+        font=dict(color=bar_axis_tickfont_color,family="Inter"),
+        xaxis=dict(gridcolor=bar_gridcolor,tickfont=dict(size=9,color=bar_axis_tickfont_color),linecolor=bar_linecolor),
+        yaxis=dict(range=[0,115],gridcolor=bar_gridcolor,tickfont=dict(size=9,color=bar_axis_tickfont_color),linecolor=bar_linecolor),
+        legend=dict(font=dict(color=bar_legend_font_color,size=10),bgcolor=bar_legend_bgcolor,bordercolor=bar_legend_bordercolor,borderwidth=1,title=None),
+        height=380,margin=dict(t=15,b=10),title=dict(text=t("comp_breakdown_title", "Score Breakdown"),font=dict(color=bar_title_color,size=12,family="Inter")))
     st.plotly_chart(fig2, use_container_width=True)
 
 # ── Winner ────────────────────────────────────────────────────────────────────
@@ -290,7 +308,7 @@ if w:
     <div class="wc-reason">{reason}</div>
     </div>""", unsafe_allow_html=True)
 else:
-    st.markdown(f"""<div style="background:#EFF6FF;border:2px solid #BFDBFE;border-radius:14px;padding:2rem;text-align:center;color:#1E3A8A !important;font-size:0.95rem;font-weight:600;">{t("comp_tie", "🤝 It's a tie — both devices are equally matched!")}</div>""", unsafe_allow_html=True)
+    st.markdown(f"""<div class="tie-box">{t("comp_tie", "🤝 It's a tie — both devices are equally matched!")}</div>""", unsafe_allow_html=True)
 
 _, cta, _ = st.columns([1,2,1])
 with cta:

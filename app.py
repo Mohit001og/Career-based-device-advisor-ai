@@ -10,7 +10,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 if "language" not in st.session_state:
     st.session_state["language"] = "English"
 
-from utils.translations import t
+import importlib
+import utils.translations
+importlib.reload(utils.translations)
+from utils.translations import t, get_theme_css
 
 st.set_page_config(
     page_title="Career Device Advisor AI",
@@ -75,146 +78,11 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
-/* ── Reset & Base ── */
-* { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; box-sizing: border-box; letter-spacing: 0 !important; }
-.material-icons,
-.material-symbols-outlined,
-.material-symbols-rounded,
-.material-symbols-sharp {
-    font-family: 'Material Symbols Rounded', 'Material Symbols Outlined', 'Material Icons' !important;
-    font-weight: normal !important;
-    font-style: normal !important;
-    letter-spacing: normal !important;
-    text-transform: none !important;
-}
-
-/* ── Hide Streamlit chrome ── */
-[data-testid="stDeployButton"]   { display: none !important; }
-[data-testid="stToolbar"]        { display: none !important; }
-
-#MainMenu                        { display: none !important; }
-footer                           { display: none !important; }
-[data-testid="stHeader"]         { background: transparent !important; }
-
-/* ── App Background ── */
-.stApp { background: #F8FAFC; min-height: 100vh; color: #0F172A !important; }
-.main .block-container { background: transparent; padding: 1.5rem 2.5rem 3rem; }
-
-/* ── Sidebar ── */
-[data-testid="stSidebar"] {
-    background: #0F172A !important;
-    border-right: none;
-    box-shadow: 4px 0 24px rgba(15,23,42,0.15);
-    min-width: 19rem !important;
-    width: 19rem !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    transform: translateX(0) !important;
-    z-index: 999 !important;
-}
-[data-testid="stSidebarCollapseButton"] { display: none !important; }
-[data-testid="stSidebar"] * { color: #F0F9FF !important; }
-[data-testid="stSidebar"] strong { color: #ffffff !important; }
-
-/* Nav links in sidebar — high contrast on dark blue */
-[data-testid="stSidebar"] [data-testid="stPageLink"] a,
-[data-testid="stSidebar"] [data-testid="stPageLink"] p,
-[data-testid="stSidebar"] [data-testid="stPageLink"] span {
-    color: #CBD5E1 !important;
-    -webkit-text-fill-color: #CBD5E1 !important;
-    font-size: 0.95rem !important;
-    font-weight: 600 !important;
-    transition: all 0.2s !important;
-    border-radius: 8px !important;
-}
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover a,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover p,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover span {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    background: rgba(255,255,255,0.14) !important;
-}
-[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,0.2) !important; }
-
-/* ── Global text ── */
-.stApp p, .stApp li, .stApp span { color: #475569; }
-.stApp h1, .stApp h2, .stApp h3,
-.stApp h4, .stApp h5, .stApp h6 { color: #0F172A !important; letter-spacing: -0.02em !important; font-weight: 800 !important; }
-.stApp strong { color: #0F172A !important; font-weight: 700 !important; }
-label { color: #0F172A !important; font-weight: 700 !important; font-size: 0.9rem !important; }
-
-/* ── Buttons ── */
-.stButton button,
-div[data-testid="stButton"] button {
-    background: #2563EB !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 10px !important;
-    padding: 0.7rem 2rem !important;
-    font-size: 0.92rem !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.03em !important;
-    transition: all 0.25s ease !important;
-    box-shadow: 0 4px 18px rgba(29,78,216,0.35) !important;
-    min-height: 44px !important;
-}
-.stButton button p, .stButton button span,
-.stButton button div, .stButton button * {
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
-    font-weight: 700 !important;
-    font-size: 0.92rem !important;
-}
-.stButton button:hover {
-    background: #1D4ED8 !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 28px rgba(29,78,216,0.45) !important;
-}
-.stButton button:active { transform: translateY(0) !important; }
-
-/* ── Widgets ── */
-div[data-baseweb="select"] > div {
-    background: #ffffff !important; border-color: #E2E8F0 !important;
-    border-radius: 10px !important; transition: border-color 0.2s !important;
-    color: #0F172A !important;
-}
-div[data-baseweb="select"] > div:hover { border-color: #94A3B8 !important; }
-div[data-baseweb="select"] > div:focus-within { border-color: #2563EB !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.2) !important; }
-.stSlider [data-baseweb="slider"] { padding: 0.5rem 0; }
-div[data-baseweb="slider"] [role="slider"] { background: #2563EB !important; border-color: #2563EB !important; }
-div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
-.stMultiSelect [data-baseweb="tag"] { background: #F1F5F9 !important; border: 1px solid #E2E8F0 !important; border-radius: 6px !important; }
-.stMultiSelect [data-baseweb="tag"] span { color: #0F172A !important; -webkit-text-fill-color: #0F172A !important; }
-[data-testid="stCheckbox"] span { color: #475569 !important; }
-
-/* ── Expander ── */
-[data-testid="stExpander"] { border: 1px solid #E2E8F0 !important; border-radius: 10px !important; background: #ffffff !important; }
-[data-testid="stExpander"] summary { color: #0F172A !important; font-weight: 600 !important; }
-[data-testid="stExpander"] summary:hover { background: #F8FAFC !important; }
-
-/* ── Metric ── */
-[data-testid="stMetric"] {
-    background: #ffffff; border: 1px solid #E2E8F0; border-radius: 12px;
-    padding: 1.1rem 1.3rem; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
-    transition: all 0.2s;
-}
-[data-testid="stMetric"]:hover { box-shadow: 0 6px 24px rgba(59,130,246,0.16); transform: translateY(-2px); }
-[data-testid="stMetricLabel"] { color: #2563EB !important; font-size: 0.72rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; }
-[data-testid="stMetricValue"] { color: #0F172A !important; font-weight: 900 !important; letter-spacing: -0.02em !important; }
-
-/* ── Progress bar ── */
-.stProgress > div > div { background: #2563EB !important; border-radius: 99px !important; }
-.stProgress > div { background: #E2E8F0 !important; border-radius: 99px !important; }
-
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 5px; }
-::-webkit-scrollbar-track { background: #F8FAFC; }
-::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+html, body, [data-testid="stAppViewContainer"], .stApp { font-family:'Inter',-apple-system,sans-serif !important; }
+.stApp p, .stApp li, .stApp label, .stApp button, .stApp input, .stApp select, .stApp textarea { font-family:'Inter',-apple-system,sans-serif !important; }
 
 /* ── Hero ── */
 .hero-section {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
     border-radius: 20px; padding: 3rem 3.5rem;
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 2.5rem; overflow: hidden; position: relative;
@@ -265,11 +133,11 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
 }
 .hero-chip:hover { background: rgba(255,255,255,0.32) !important; }
 
-/* ── Cards ── */
+/* ── Feature Cards ── */
 .feature-card {
-    background: #ffffff; border: 1px solid #E2E8F0; border-radius: 14px;
+    border-radius: 14px;
     padding: 1.5rem; height: 100%; text-align: center;
-    transition: all 0.25s ease; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    transition: all 0.25s ease;
     position: relative; overflow: hidden; cursor: default;
 }
 .feature-card::before {
@@ -277,11 +145,11 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
     background: #2563EB;
     transform: scaleX(0); transform-origin: left; transition: transform 0.3s;
 }
-.feature-card:hover { box-shadow: 0 10px 32px rgba(15,23,42,0.08); transform: translateY(-4px); border-color: #CBD5E1; }
+.feature-card:hover { transform: translateY(-4px); }
 .feature-card:hover::before { transform: scaleX(1); }
 .fc-icon  { font-size: 2.2rem; display: block; margin-bottom: 0.7rem; }
-.fc-title { font-size: 0.9rem !important; font-weight: 800 !important; color: #0F172A !important; margin-bottom: 0.4rem; }
-.fc-desc  { font-size: 0.78rem !important; color: #64748B !important; line-height: 1.55; }
+.fc-title { font-size: 0.9rem !important; font-weight: 800 !important; margin-bottom: 0.4rem; }
+.fc-desc  { font-size: 0.78rem !important; line-height: 1.55; }
 
 /* ── Form card ── */
 .form-card {
@@ -295,24 +163,22 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
 }
 .form-section-head {
     font-size: 0.78rem !important; font-weight: 800 !important;
-    color: #0F172A !important; text-transform: uppercase;
+    text-transform: uppercase;
     letter-spacing: 0.12em; margin: 1.25rem 0 0.6rem !important;
-    padding-top: 1rem; border-top: 1px solid #F1F5F9;
+    padding-top: 1rem;
     display: flex; align-items: center; gap: 0.4rem;
 }
 .form-section-head:first-of-type { margin-top: 0 !important; padding-top: 0; border-top: none; }
 
-/* ── Budget badge ── */
+/* ── Budget display ── */
 .budget-display {
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0; border-radius: 12px;
+    border-radius: 12px;
     padding: 0.7rem 1.2rem; display: flex; align-items: center; gap: 0.8rem;
     margin-top: 0.5rem; transition: all 0.2s;
 }
-.budget-display:hover { border-color: #94A3B8; }
-.budget-label { font-size: 0.72rem !important; font-weight: 700 !important; color: #64748B !important; text-transform: uppercase; letter-spacing: 0.1em; }
+.budget-label { font-size: 0.72rem !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: 0.1em; }
 .budget-sep   { width: 1px; height: 20px; background: #E2E8F0; }
-.budget-value { font-size: 1.2rem !important; font-weight: 900 !important; color: #0F172A !important; letter-spacing: -0.02em; }
+.budget-value { font-size: 1.2rem !important; font-weight: 900 !important; letter-spacing: -0.02em; }
 .budget-tier  { font-size: 0.72rem !important; font-weight: 600 !important; margin-left: auto; }
 
 /* ── Section headers ── */
@@ -322,15 +188,14 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
     display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem;
 }
 .sec-eyebrow::before { content: ''; display: inline-block; width: 18px; height: 2px; background: #2563EB; border-radius: 2px; }
-.sec-heading { font-size: 1.4rem !important; font-weight: 800 !important; color: #0F172A !important; margin: 0 0 1.5rem !important; letter-spacing: -0.02em; }
+.sec-heading { font-size: 1.4rem !important; font-weight: 800 !important; margin: 0 0 1.5rem !important; letter-spacing: -0.02em; }
 
 /* ── Sidebar info ── */
-.sb-step { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.4rem 0; font-size: 0.83rem !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; line-height: 1.4; }
-.sb-step span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
-.sb-step-num { min-width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.3) !important; border: 1px solid rgba(255,255,255,0.45) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-size: 0.65rem !important; font-weight: 800 !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sb-step { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.4rem 0; font-size: 0.83rem !important; line-height: 1.4; }
+.sb-step-num { min-width: 22px; height: 22px; border-radius: 50%; font-size: 0.65rem !important; font-weight: 800 !important; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
 /* ── Footer ── */
-.page-footer { text-align: center; padding: 2rem 0 0.5rem; border-top: 2px solid #DBEAFE; margin-top: 2rem; font-size: 0.76rem !important; color: #94A3B8 !important; }
+.page-footer { text-align: center; padding: 2rem 0 0.5rem; margin-top: 2rem; font-size: 0.76rem !important; }
 
 /* ── Animations ── */
 @keyframes heroSlide { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -340,6 +205,15 @@ div[data-baseweb="slider"] > div > div { background: #2563EB !important; }
 </style>
 """, unsafe_allow_html=True)
 
+st.markdown(get_theme_css(), unsafe_allow_html=True)
+
+# Dynamic Theme selector (positioned fixed via CSS)
+current_theme = st.session_state.get("theme_mode", "Light")
+theme_toggle = st.toggle("🌙 " + t("dark_mode", "Dark Mode"), value=(current_theme == "Dark"), key="theme_toggle")
+new_theme = "Dark" if theme_toggle else "Light"
+if new_theme != current_theme:
+    st.session_state["theme_mode"] = new_theme
+    st.rerun()
 
 # ─── Sidebar ──────────────────────────────────────────────────────────────────
 with st.sidebar:
@@ -367,6 +241,8 @@ with st.sidebar:
         st.session_state["language"] = selected_lang
         st.rerun()
 
+
+
     st.markdown(f'<div style="font-size:0.62rem;font-weight:800;color:#93C5FD !important;letter-spacing:0.22em;text-transform:uppercase;margin-bottom:0.5rem;">{t("nav_header", "Navigation")}</div>', unsafe_allow_html=True)
     st.page_link("app.py",                  label=t("nav_home", "🏠  Home"))
     st.page_link("pages/recommendation.py", label=t("nav_recs", "💻  Recommendations"))
@@ -387,10 +263,10 @@ with st.sidebar:
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(f"""
-    <div style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:0.8rem 1rem;">
-        <div style="font-size:0.7rem;font-weight:700;color:#BAE6FD !important;margin-bottom:0.3rem;">{t("powered_by", "🤖 Powered By")}</div>
-        <div style="font-size:0.8rem;color:#E0F2FE !important;font-weight:600;">Google Gemini API</div>
-        <div style="font-size:0.7rem;color:#94A3B8 !important;margin-top:2px;">Streamlit · Python · Pandas</div>
+    <div class="powered-by-card">
+        <div class="pb-card-title">{t("powered_by", "🤖 Powered By")}</div>
+        <div class="pb-card-engine">Google Gemini API</div>
+        <div class="pb-card-tech">Streamlit · Python · Pandas</div>
     </div>
     """, unsafe_allow_html=True)
 
@@ -409,7 +285,7 @@ with st.sidebar:
 st.markdown(f"""
 <div class="hero-section">
     <div>
-        <div class="hero-badge">{t("hero_badge", "🚀 Hackathon 2025 Project")}</div>
+        <div class="hero-badge">{t("hero_badge","Hackathon Project" )}</div>
         <div class="hero-title">{t("hero_title", "Career Based<br>Device Advisor AI")}</div>
         <p class="hero-sub">
             {t("hero_sub", "Find the perfect laptop based on your career goals and budget. Powered by Google Gemini for intelligent recommendations.")}
@@ -444,6 +320,14 @@ st.markdown("<br>", unsafe_allow_html=True)
 
 # ─── Form ─────────────────────────────────────────────────────────────────────
 left, right = st.columns([1, 1], gap="large")
+
+# Invariant session state initialization
+if "selected_role_eng" not in st.session_state:
+    st.session_state["selected_role_eng"] = "Software Developer"
+if "selected_duration_eng" not in st.session_state:
+    st.session_state["selected_duration_eng"] = "2 Years"
+if "selected_tasks_eng" not in st.session_state:
+    st.session_state["selected_tasks_eng"] = ["Coding"]
 
 CAREER_ROLES = [
     t("role_Software Developer", "💻 Software Developer"),
@@ -483,18 +367,35 @@ DURATION_MAP_TO_ENGLISH = {
     t("dur_5 Years", "5 Years"): "5 Years",
 }
 
-default_tasks = [t("task_Coding", "Coding")]
+role_names_eng = ["Software Developer", "AI Engineer", "Data Scientist", "Cybersecurity Engineer", "Video Editor", "College Student"]
+duration_names_eng = ["1 Year", "2 Years", "3 Years", "4 Years", "5 Years"]
+
+role_idx = role_names_eng.index(st.session_state["selected_role_eng"])
+duration_idx = duration_names_eng.index(st.session_state["selected_duration_eng"])
+default_tasks_display = [t(f"task_{task}", task) for task in st.session_state["selected_tasks_eng"]]
 
 with left:
     st.markdown('<div class="form-card">', unsafe_allow_html=True)
 
     st.markdown(f'<div class="form-section-head">{t("career_role_label", "👤 Career Role")}</div>', unsafe_allow_html=True)
-    career_role = st.selectbox("Select your career role", CAREER_ROLES, key="career_role_input",
-                                label_visibility="collapsed")
+    career_role = st.selectbox("Select your career role", CAREER_ROLES, index=role_idx,
+                                label_visibility="collapsed", key="role_sel_widget")
+    
+    # Update state on change
+    selected_role_eng = ROLE_MAP_TO_ENGLISH.get(career_role, "Software Developer")
+    if selected_role_eng != st.session_state["selected_role_eng"]:
+        st.session_state["selected_role_eng"] = selected_role_eng
+        st.rerun()
 
     st.markdown(f'<div class="form-section-head">{t("usage_duration_label", "📅 Usage Duration")}</div>', unsafe_allow_html=True)
     usage_duration = st.selectbox("How long will you use this device?", DURATIONS,
-                                   index=1, key="usage_duration_input", label_visibility="collapsed")
+                                   index=duration_idx, label_visibility="collapsed", key="duration_sel_widget")
+    
+    # Update state on change
+    selected_duration_eng = DURATION_MAP_TO_ENGLISH.get(usage_duration, "2 Years")
+    if selected_duration_eng != st.session_state["selected_duration_eng"]:
+        st.session_state["selected_duration_eng"] = selected_duration_eng
+        st.rerun()
 
     st.markdown(f'<div class="form-section-head">{t("budget_label", "💰 Budget (₹)")}</div>', unsafe_allow_html=True)
     budget = st.slider("budget_slider", 30000, 200000, 75000, step=5000,
@@ -522,9 +423,15 @@ with right:
     st.markdown(f'<p style="font-size:0.78rem;color:#64748B;margin:0 0 0.8rem;">{t("primary_tasks_sub", "Select all tasks you\'ll use this laptop for")}</p>', unsafe_allow_html=True)
 
     selected_tasks = st.multiselect(
-        "tasks", TASKS_DISPLAY, default=default_tasks,
-        label_visibility="collapsed", key="selected_tasks_input",
+        "tasks", TASKS_DISPLAY, default=default_tasks_display,
+        label_visibility="collapsed", key="tasks_sel_widget"
     )
+    
+    # Track change and update invariant state
+    selected_tasks_eng = [TASK_MAP_TO_ENGLISH.get(task, "Coding") for task in selected_tasks]
+    if sorted(selected_tasks_eng) != sorted(st.session_state["selected_tasks_eng"]):
+        st.session_state["selected_tasks_eng"] = selected_tasks_eng
+        st.rerun()
 
     if selected_tasks:
         st.markdown("<br>", unsafe_allow_html=True)
@@ -534,11 +441,11 @@ with right:
             if role_clean.startswith(prefix):
                 role_clean = role_clean[len(prefix):]
         st.markdown(f"""
-        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.9rem 1rem;font-size:0.83rem;">
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_role", "Role:")}</strong> <span style="color:#475569 !important;">{role_clean}</span></div>
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_budget", "Budget:")}</strong> <span style="color:#2563EB !important;font-weight:700;">{fmt_inr(budget)}</span></div>
-            <div style="margin-bottom:0.3rem;"><strong style="color:#0F172A !important;">{t("summary_duration", "Duration:")}</strong> <span style="color:#475569 !important;">{usage_duration}</span></div>
-            <div><strong style="color:#0F172A !important;">{t("summary_tasks", "Tasks:")}</strong> <span style="color:#475569 !important;">{", ".join(selected_tasks)}</span></div>
+        <div class="summary-card">
+            <div class="summary-row"><strong>{t("summary_role", "Role:")}</strong> <span>{role_clean}</span></div>
+            <div class="summary-row"><strong>{t("summary_budget", "Budget:")}</strong> <span class="summary-budget-val">{fmt_inr(budget)}</span></div>
+            <div class="summary-row"><strong>{t("summary_duration", "Duration:")}</strong> <span>{usage_duration}</span></div>
+            <div class="summary-row"><strong>{t("summary_tasks", "Tasks:")}</strong> <span>{", ".join(selected_tasks)}</span></div>
         </div>""", unsafe_allow_html=True)
 
     st.markdown('</div>', unsafe_allow_html=True)

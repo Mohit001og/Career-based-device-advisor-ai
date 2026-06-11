@@ -11,7 +11,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 if "language" not in st.session_state:
     st.session_state["language"] = "English"
 
-from utils.translations import t
+import importlib
+import utils.translations
+importlib.reload(utils.translations)
+from utils.translations import t, get_theme_css, translate_text
 
 st.set_page_config(page_title="Recommendations | Device Advisor AI", page_icon="💻",
                    layout="wide", initial_sidebar_state="expanded",
@@ -40,58 +43,87 @@ MOCK_DEVICES = [
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-* { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji' !important; box-sizing:border-box; }
+html, body, [data-testid="stAppViewContainer"], .stApp { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important; }
+.stApp p, .stApp li, .stApp label, .stApp button, .stApp input, .stApp select, .stApp textarea { font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif !important; }
+* { box-sizing:border-box; }
 .material-icons,.material-symbols-outlined,.material-symbols-rounded,.material-symbols-sharp { font-family:'Material Symbols Rounded','Material Symbols Outlined','Material Icons' !important; font-weight:normal !important; font-style:normal !important; letter-spacing:normal !important; text-transform:none !important; }
 [data-testid="stDeployButton"],[data-testid="stToolbar"],#MainMenu,footer { display:none !important; visibility:hidden !important; }
 [data-testid="stHeader"] { background:transparent !important; }
-.stApp { background:#EFF6FF; min-height:100vh; }
+.stApp { background:#F8FAFC; min-height:100vh; }
 .main .block-container { background:transparent; padding:1.5rem 2.5rem 3rem; }
-[data-testid="stSidebar"] { background:#1E3A8A !important; border-right:none; box-shadow:4px 0 24px rgba(30,58,138,0.18); min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
+[data-testid="stSidebar"] { background:#0F172A !important; border-right:none; box-shadow:4px 0 24px rgba(15,23,42,0.15); min-width:19rem !important; width:19rem !important; visibility:visible !important; opacity:1 !important; transform:translateX(0) !important; z-index:999 !important; }
 [data-testid="stSidebarCollapseButton"] { display:none !important; }
 [data-testid="stSidebar"] * { color:#F0F9FF !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"] * { color:#1E293B !important; -webkit-text-fill-color:#1E293B !important; }
+[data-testid="stSidebar"] [data-testid="stExpander"] input { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
 [data-testid="stSidebar"] strong { color:#fff !important; }
-[data-testid="stSidebar"] [data-testid="stPageLink"] a,
-[data-testid="stSidebar"] [data-testid="stPageLink"] p,
-[data-testid="stSidebar"] [data-testid="stPageLink"] span { color:#E0F2FE !important; -webkit-text-fill-color:#E0F2FE !important; font-size:0.93rem !important; font-weight:600 !important; transition:all 0.2s !important; }
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover a,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover p,
-[data-testid="stSidebar"] [data-testid="stPageLink"]:hover span { color:#ffffff !important; -webkit-text-fill-color:#ffffff !important; }
-.stApp p { color:#334155; }
-.stApp li { color:#334155; }
-.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6 { color:#1E3A8A !important; }
-.stApp strong { color:#1E3A8A !important; }
-.stButton button { background:linear-gradient(135deg,#1D4ED8,#3B82F6) !important; color:#fff !important; border:none !important; border-radius:10px !important; font-weight:700 !important; box-shadow:0 4px 18px rgba(29,78,216,0.35) !important; transition:all 0.25s !important; }
+a[data-testid="stSidebarNavLink"] {
+    transition: all 0.2s !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+}
+a[data-testid="stSidebarNavLink"] p,
+a[data-testid="stSidebarNavLink"] span {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+    font-size: 0.93rem !important;
+    font-weight: 600 !important;
+}
+a[data-testid="stSidebarNavLink"]:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+a[data-testid="stSidebarNavLink"]:hover p,
+a[data-testid="stSidebarNavLink"]:hover span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+/* Active/Selected page link in sidebar */
+a[data-testid="stSidebarNavLink"][aria-current="page"] {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] p,
+a[data-testid="stSidebarNavLink"][aria-current="page"] span,
+a[data-testid="stSidebarNavLink"][aria-current="page"] div {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    font-weight: 800 !important;
+}
+.stApp p { color:#475569; }
+.stApp li { color:#475569; }
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6 { color:#0F172A !important; }
+.stApp strong { color:#0F172A !important; }
+.stButton button { background:#2563EB !important; color:#fff !important; border:none !important; border-radius:10px !important; font-weight:700 !important; box-shadow:0 4px 18px rgba(37,99,235,0.25) !important; transition:all 0.25s !important; }
 .stButton button *, .stButton button p, .stButton button span, .stButton button div { color:#fff !important; -webkit-text-fill-color:#fff !important; font-weight:700 !important; }
-.stButton button:hover { background:linear-gradient(135deg,#1E40AF,#2563EB) !important; transform:translateY(-2px) !important; }
-[data-testid="stMetric"] { background:#fff; border:1px solid #BFDBFE; border-radius:12px; padding:1rem 1.2rem; box-shadow:0 2px 12px rgba(59,130,246,0.08); transition:all 0.2s; }
-[data-testid="stMetric"]:hover { box-shadow:0 6px 24px rgba(59,130,246,0.16); transform:translateY(-2px); }
-[data-testid="stMetricLabel"] { color:#3B82F6 !important; font-size:0.72rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; }
-[data-testid="stMetricValue"] { color:#1E3A8A !important; font-weight:900 !important; }
-.stProgress > div > div { background:linear-gradient(90deg,#1D4ED8,#3B82F6) !important; border-radius:99px !important; }
-.stProgress > div { background:#DBEAFE !important; border-radius:99px !important; }
-.stDataFrame { border-radius:12px; overflow:hidden; border:1px solid #BFDBFE; }
-::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#EFF6FF; }
-::-webkit-scrollbar-thumb { background:#93C5FD; border-radius:4px; }
-::-webkit-scrollbar-thumb:hover { background:#3B82F6; }
+.stButton button:hover { background:#1D4ED8 !important; transform:translateY(-2px) !important; }
+[data-testid="stMetric"] { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:1rem 1.2rem; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s; }
+[data-testid="stMetric"]:hover { box-shadow:0 6px 24px rgba(15,23,42,0.08); transform:translateY(-2px); border-color:#CBD5E1; }
+[data-testid="stMetricLabel"] { color:#2563EB !important; font-size:0.72rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; }
+[data-testid="stMetricValue"] { color:#0F172A !important; font-weight:900 !important; }
+.stProgress > div > div { background:#2563EB !important; border-radius:99px !important; }
+.stProgress > div { background:#E2E8F0 !important; border-radius:99px !important; }
+.stDataFrame { border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; }
+::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:#F8FAFC; }
+::-webkit-scrollbar-thumb { background:#CBD5E1; border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:#94A3B8; }
 
-.page-banner { background:linear-gradient(135deg,#1E3A8A,#1D4ED8 60%,#3B82F6); border-radius:16px; padding:1.75rem 2.5rem; margin-bottom:2rem; box-shadow:0 6px 30px rgba(29,78,216,0.25); display:flex; align-items:center; justify-content:space-between; }
+.page-banner { background:linear-gradient(135deg,#0F172A 0%,#1E293B 100%); border-radius:16px; padding:1.75rem 2.5rem; margin-bottom:2rem; box-shadow:0 10px 30px rgba(15,23,42,0.15); display:flex; align-items:center; justify-content:space-between; }
 .pb-label { font-size:0.68rem !important; font-weight:700 !important; color:rgba(255,255,255,0.6) !important; text-transform:uppercase; letter-spacing:0.18em; margin-bottom:0.4rem; }
 .pb-title { font-size:1.7rem !important; font-weight:900 !important; color:#fff !important; letter-spacing:-0.03em; }
 .pb-chip { background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:0.5rem 1rem; text-align:center; min-width:90px; transition:all 0.2s; }
 .pb-chip:hover { background:rgba(255,255,255,0.22); }
-.pb-chip-k { font-size:0.6rem !important; font-weight:700 !important; color:rgba(255,255,255,0.6) !important; text-transform:uppercase; letter-spacing:0.1em; }
+.pb-chip-k { font-size:0.6rem !important; font-weight:700 !important; color:rgba(255,255,255,0.6) !important; text-transform:uppercase; letter-spacing:0.1em; padding-top:2px; }
 .pb-chip-v { font-size:0.9rem !important; font-weight:800 !important; color:#fff !important; margin-top:2px; }
-.sec-eyebrow { font-size:0.68rem !important; font-weight:700 !important; letter-spacing:0.2em; text-transform:uppercase; color:#3B82F6 !important; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; }
-.sec-eyebrow::before { content:''; display:inline-block; width:18px; height:2px; background:linear-gradient(90deg,#1D4ED8,#3B82F6); border-radius:2px; }
-.sec-heading { font-size:1.3rem !important; font-weight:800 !important; color:#1E3A8A !important; margin:0 0 1.25rem !important; letter-spacing:-0.02em; }
-.spec-card { background:#fff; border:1px solid #BFDBFE; border-radius:14px; padding:1.5rem; box-shadow:0 2px 12px rgba(59,130,246,0.06); transition:all 0.2s; animation:fadeUp 0.45s ease both; }
-.spec-card:hover { box-shadow:0 8px 28px rgba(59,130,246,0.14); border-color:#93C5FD; }
-.spec-row { display:flex; align-items:flex-start; padding:0.65rem 0.5rem; border-bottom:1px solid #F0F7FF; border-radius:6px; transition:background 0.15s; }
+.sec-eyebrow { font-size:0.68rem !important; font-weight:700 !important; letter-spacing:0.2em; text-transform:uppercase; color:#2563EB !important; display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; }
+.sec-eyebrow::before { content:''; display:inline-block; width:18px; height:2px; background:#2563EB; border-radius:2px; }
+.sec-heading { font-size:1.3rem !important; font-weight:800 !important; color:#0F172A !important; margin:0 0 1.25rem !important; letter-spacing:-0.02em; }
+.spec-card { background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:1.5rem; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s; animation:fadeUp 0.45s ease both; }
+.spec-card:hover { box-shadow:0 8px 24px rgba(15,23,42,0.08); border-color:#CBD5E1; }
+.spec-row { display:flex; align-items:flex-start; padding:0.65rem 0.5rem; border-bottom:1px solid #F1F5F9; border-radius:6px; transition:background 0.15s; }
 .spec-row:last-child { border-bottom:none; }
-.spec-row:hover { background:#F0F7FF; }
-.spec-key { min-width:180px; font-size:0.72rem !important; font-weight:700 !important; color:#3B82F6 !important; text-transform:uppercase; letter-spacing:0.08em; padding-top:2px; }
-.spec-val { font-size:0.88rem !important; color:#1E3A8A !important; font-weight:600 !important; line-height:1.45; }
-.featured-card { background:linear-gradient(145deg,#1E3A8A,#1D4ED8); border-radius:16px; padding:2rem; box-shadow:0 10px 40px rgba(29,78,216,0.3); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
+.spec-row:hover { background:#F8FAFC; }
+.spec-key { min-width:180px; font-size:0.72rem !important; font-weight:700 !important; color:#2563EB !important; text-transform:uppercase; letter-spacing:0.08em; padding-top:2px; }
+.spec-val { font-size:0.88rem !important; color:#0F172A !important; font-weight:600 !important; line-height:1.45; }
+.featured-card { background:linear-gradient(145deg,#0F172A,#1E293B); border-radius:16px; padding:2rem; box-shadow:0 10px 40px rgba(15,23,42,0.15); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
 .featured-card::before { content:''; position:absolute; top:-60px; right:-60px; width:200px; height:200px; border:2px solid rgba(255,255,255,0.07); border-radius:50%; }
 .stApp .featured-card *, .stApp .featured-card span, .stApp .featured-card div { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
 .stApp .featured-card .fc-price { color: #BAE6FD !important; -webkit-text-fill-color: #BAE6FD !important; }
@@ -105,28 +137,37 @@ CSS = """
 .fc-score { display:inline-flex; align-items:center; gap:0.5rem; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.22); border-radius:8px; padding:0.4rem 0.9rem; margin-top:0.75rem; }
 .fc-score-num { font-size:1.1rem !important; font-weight:900 !important; color:#fff !important; }
 .fc-score-lbl { font-size:0.65rem !important; color:rgba(255,255,255,0.6) !important; font-weight:600 !important; text-transform:uppercase; letter-spacing:0.08em; }
-.laptop-card { background:#fff; border:1px solid #BFDBFE; border-radius:14px; padding:1.3rem; height:100%; transition:all 0.25s; box-shadow:0 2px 10px rgba(59,130,246,0.06); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
-.laptop-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#1D4ED8,#3B82F6); transform:scaleX(0); transform-origin:left; transition:transform 0.3s; }
-.laptop-card:hover { box-shadow:0 10px 32px rgba(59,130,246,0.18); transform:translateY(-4px); border-color:#93C5FD; }
+.laptop-card { background:#fff; border:1px solid #E2E8F0; border-radius:14px; padding:1.3rem; height:100%; transition:all 0.25s; box-shadow:0 2px 8px rgba(15,23,42,0.04); position:relative; overflow:hidden; animation:fadeUp 0.5s ease both; }
+.laptop-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,#2563EB,#6366F1); transform:scaleX(0); transform-origin:left; transition:transform 0.3s; }
+.laptop-card:hover { box-shadow:0 10px 32px rgba(15,23,42,0.08); transform:translateY(-4px); border-color:#CBD5E1; }
 .laptop-card:hover::before { transform:scaleX(1); }
-.lc-brand { font-size:0.6rem !important; font-weight:700 !important; color:#3B82F6 !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
-.lc-name  { font-size:0.88rem !important; font-weight:800 !important; color:#1E3A8A !important; line-height:1.25; margin-bottom:0.5rem; letter-spacing:-0.01em; }
-.lc-price { font-size:1.3rem !important; font-weight:900 !important; color:#1D4ED8 !important; letter-spacing:-0.02em; margin-bottom:0.6rem; }
-.lc-divider { height:1px; background:#EFF6FF; margin:0.6rem 0; }
+.lc-brand { font-size:0.6rem !important; font-weight:700 !important; color:#2563EB !important; text-transform:uppercase; letter-spacing:0.14em; margin-bottom:0.25rem; }
+.lc-name  { font-size:0.88rem !important; font-weight:800 !important; color:#0F172A !important; line-height:1.25; margin-bottom:0.5rem; letter-spacing:-0.01em; }
+.lc-price { font-size:1.3rem !important; font-weight:900 !important; color:#2563EB !important; letter-spacing:-0.02em; margin-bottom:0.6rem; }
+.lc-divider { height:1px; background:#F1F5F9; margin:0.6rem 0; }
 .lc-spec  { display:flex; gap:0.4rem; margin:0.25rem 0; align-items:flex-start; }
-.stApp .lc-si    { font-size:0.75rem; color:#3B82F6 !important; -webkit-text-fill-color: #3B82F6 !important; margin-top:1px; flex-shrink:0; }
+.stApp .lc-si    { font-size:0.75rem; color:#2563EB !important; -webkit-text-fill-color: #2563EB !important; margin-top:1px; flex-shrink:0; }
 .stApp .lc-st    { font-size:0.75rem !important; color:#475569 !important; -webkit-text-fill-color: #475569 !important; font-weight: 600 !important; line-height:1.4; }
-.lc-score { background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:0.22rem 0.65rem; font-size:0.73rem !important; font-weight:700 !important; color:#1D4ED8 !important; display:inline-block; margin-top:0.6rem; }
+.lc-score { background:#F1F5F9; border:1px solid #E2E8F0; border-radius:6px; padding:0.22rem 0.65rem; font-size:0.73rem !important; font-weight:700 !important; color:#2563EB !important; display:inline-block; margin-top:0.6rem; }
 .pro-head { font-size:0.6rem !important; font-weight:800 !important; text-transform:uppercase; letter-spacing:0.1em; margin:0.7rem 0 0.25rem; }
 .pro-head-p { color:#16A34A !important; }
 .pro-head-c { color:#DC2626 !important; }
 .pro-item   { font-size:0.74rem !important; color:#475569 !important; margin:0.12rem 0; }
-.reasoning-box { background:#fff; border:1px solid #BFDBFE; border-left:4px solid #1D4ED8; border-radius:0 12px 12px 0; padding:1.25rem 1.5rem; font-size:0.9rem !important; color:#334155 !important; line-height:1.8; animation:fadeUp 0.5s ease both; }
-.page-footer { text-align:center; padding:2rem 0 0.5rem; border-top:2px solid #DBEAFE; margin-top:2rem; font-size:0.76rem !important; color:#94A3B8 !important; }
+.reasoning-box { background:#fff; border:1px solid #E2E8F0; border-left:4px solid #2563EB; border-radius:0 12px 12px 0; padding:1.25rem 1.5rem; font-size:0.9rem !important; color:#475569 !important; line-height:1.8; animation:fadeUp 0.5s ease both; }
+.page-footer { text-align:center; padding:2rem 0 0.5rem; border-top:2px solid #E2E8F0; margin-top:2rem; font-size:0.76rem !important; color:#94A3B8 !important; }
 @keyframes fadeUp { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
 </style>"""
 
 st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(get_theme_css(), unsafe_allow_html=True)
+
+# Dynamic Theme selector (positioned fixed via CSS)
+current_theme = st.session_state.get("theme_mode", "Light")
+theme_toggle = st.toggle("🌙 " + t("dark_mode", "Dark Mode"), value=(current_theme == "Dark"), key="theme_toggle")
+new_theme = "Dark" if theme_toggle else "Light"
+if new_theme != current_theme:
+    st.session_state["theme_mode"] = new_theme
+    st.rerun()
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
@@ -167,8 +208,8 @@ budget         = st.session_state.get("budget", 75000)
 usage_duration = st.session_state.get("usage_duration","2 Years")
 future_score   = analysis.get("future_proof_score", 78)
 
-# Filter devices by budget
-devices = [d for d in devices if d["price"] <= budget * 1.1] or MOCK_DEVICES[:5]
+# Filter devices by budget — allow slightly wider range to get 6-7 options
+devices = [d for d in devices if d["price"] <= budget * 1.2] or MOCK_DEVICES[:7]
 devices_sorted = sorted(devices, key=lambda d: d.get("match_score",0), reverse=True)
 
 # ── Page Banner ───────────────────────────────────────────────────────────────
@@ -185,12 +226,10 @@ st.markdown(f"""<div class="page-banner">
 </div>""", unsafe_allow_html=True)
 
 # ── Section A — Recommended Specs ─────────────────────────────────────────────
-st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_a_eyebrow", "Section A")}</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="sec-heading">{t("recs_sec_a_title", "🧠 Recommended Specifications")}</div>', unsafe_allow_html=True)
 
 sp_col, reason_col = st.columns([3, 2], gap="large")
 with sp_col:
-    st.markdown('<div class="spec-card">', unsafe_allow_html=True)
     ICONS = {"Processor (CPU)":"⬡","Memory (RAM)":"▣","Storage":"▤","Graphics (GPU)":"◈",
              "Display":"▭","Battery":"⊟","Weight":"⊙","Operating System":"⊞"}
     KEY_MAP = {
@@ -203,24 +242,24 @@ with sp_col:
         "Weight": t("Weight", "Weight"),
         "Operating System": t("OS", "Operating System")
     }
-    for key, val in analysis.get("recommended_specs", {}).items():
-        disp_key = KEY_MAP.get(key, t(key, key))
-        disp_val = t(str(val), str(val))
-        st.markdown(f"""<div class="spec-row">
-        <span class="spec-key">{ICONS.get(key,'·')} {disp_key}</span>
-        <span class="spec-val">{disp_val}</span></div>""", unsafe_allow_html=True)
-    st.markdown('</div>', unsafe_allow_html=True)
+    specs = analysis.get("recommended_specs", {})
+    if specs:
+        rows_html = "".join(
+            f'<div class="spec-row"><span class="spec-key">{ICONS.get(key,"·")} {KEY_MAP.get(key, t(key, key))}</span><span class="spec-val">{translate_text(str(val))}</span></div>'
+            for key, val in specs.items()
+        )
+        st.markdown(f'<div class="spec-card">{rows_html}</div>', unsafe_allow_html=True)
 
 with reason_col:
     st.markdown(f"""<div class="reasoning-box">
     <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.6rem;">{t("recs_ai_reasoning", "🤖 AI Reasoning")}</div>
-    {analysis.get("reasoning", t("recs_no_reasoning", "No reasoning available."))}
+    {translate_text(analysis.get("reasoning", t("recs_no_reasoning", "No reasoning available.")))}
     </div>""", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
-    st.markdown(f"""<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:12px;padding:1.1rem 1.3rem;">
-    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.7rem;">{t("recs_future_proof_lbl", "📈 Future-Proof Score")}</div>
-    <div style="font-size:2.5rem;font-weight:900;color:#1D4ED8 !important;letter-spacing:-0.03em;line-height:1;">{future_score}<span style="font-size:1rem;color:#64748B !important;">/100</span></div>
+    st.markdown(f"""<div class="future-score-box">
+    <div class="fs-box-title">{t("recs_future_proof_lbl", "📈 Future-Proof Score")}</div>
+    <div class="fs-box-value">{future_score}<span class="fs-box-max">/100</span></div>
     </div>""", unsafe_allow_html=True)
     st.progress(future_score / 100)
     
@@ -231,33 +270,32 @@ with reason_col:
 
 # ── Section B — Best Match ────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_b_eyebrow", "Section B")}</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="sec-heading">{t("recs_sec_b_title", "🔥 Best Match For You")}</div>', unsafe_allow_html=True)
 
 best = devices_sorted[0] if devices_sorted else MOCK_DEVICES[4]
-rest = devices_sorted[1:4] if len(devices_sorted) > 1 else MOCK_DEVICES[1:4]
+rest = devices_sorted[1:7] if len(devices_sorted) > 1 else MOCK_DEVICES[1:7]
 
 bm_col, details_col = st.columns([2, 3], gap="large")
 with bm_col:
-    pros_h = "".join(f'<div class="pro-item">✅ {t(p, p)}</div>' for p in best.get("pros",[])[:3])
-    cons_h = "".join(f'<div class="pro-item">⚠️ {t(c, c)}</div>' for c in best.get("cons",[])[:2])
+    pros_h = "".join(f'<div class="pro-item">✅ {translate_text(p)}</div>' for p in best.get("pros",[])[:3])
+    cons_h = "".join(f'<div class="pro-item">⚠️ {translate_text(c)}</div>' for c in best.get("cons",[])[:2])
     st.markdown(f"""<div class="featured-card">
     <div class="fc-eyebrow">{t("recs_top_pick", "🏆 Top Recommended Pick")}</div>
     <div class="fc-name">{best["name"]}</div>
     <div class="fc-brand">{best["brand"]} · {t(best.get("category",""), best.get("category",""))}</div>
     <div class="fc-price">{fmt_inr(best["price"])}</div>
     <div style="height:1px;background:rgba(255,255,255,0.15);margin:0.7rem 0;"></div>
-    <div class="fc-spec"><span class="fc-spec-icon">⬡</span><span class="fc-spec-text">{t(best["cpu"], best["cpu"])}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">▣</span><span class="fc-spec-text">{t(best["ram"], best["ram"])}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{t(best["gpu"], best["gpu"])}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{t(best["display"], best["display"])}</span></div>
-    <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{t(best["battery_life"], best["battery_life"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⬡</span><span class="fc-spec-text">{translate_text(best["cpu"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▣</span><span class="fc-spec-text">{translate_text(best["ram"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">◈</span><span class="fc-spec-text">{translate_text(best["gpu"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">▭</span><span class="fc-spec-text">{translate_text(best["display"])}</span></div>
+    <div class="fc-spec"><span class="fc-spec-icon">⊟</span><span class="fc-spec-text">{translate_text(best["battery_life"])}</span></div>
     <div class="fc-score"><span class="fc-score-num">{best.get("match_score",0)}</span><span class="fc-score-lbl">/100 {t("recs_match_score", "Match")}</span></div>
     </div>""", unsafe_allow_html=True)
 
 with details_col:
-    st.markdown(f"""<div style="background:#fff;border:1px solid #BFDBFE;border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(59,130,246,0.06);margin-bottom:1rem;">
-    <div style="font-size:0.68rem;font-weight:700;color:#3B82F6 !important;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.8rem;">{t("recs_why_laptop", "Why This Laptop?")}</div>
+    st.markdown(f"""<div class="why-laptop-box">
+    <div class="wl-box-title">{t("recs_why_laptop", "Why This Laptop?")}</div>
     {pros_h}
     <div style="margin-top:0.8rem;"></div>
     {cons_h}
@@ -269,27 +307,33 @@ with details_col:
 
 # ── Section C — Top Devices ────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)
-st.markdown(f'<div class="sec-eyebrow">{t("recs_sec_c_eyebrow", "Section C")}</div>', unsafe_allow_html=True)
 st.markdown(f'<div class="sec-heading">{t("recs_sec_c_title", "💻 Top Recommended Devices")}</div>', unsafe_allow_html=True)
 
-cols = st.columns(min(len(rest), 3), gap="medium")
-for i, (col, d) in enumerate(zip(cols, rest[:3])):
-    pros_h = "".join(f'<div class="pro-item">✅ {t(p, p)}</div>' for p in d.get("pros",[])[:2])
-    cons_h = "".join(f'<div class="pro-item">⚠️ {t(c, c)}</div>' for c in d.get("cons",[])[:1])
-    col.markdown(f"""<div class="laptop-card" style="animation-delay:{i*0.08}s;">
+# Show up to 6 devices in 2 rows of 3
+devices_to_show = rest[:6]
+for row_start in range(0, len(devices_to_show), 3):
+    row_devices = devices_to_show[row_start:row_start+3]
+    cols = st.columns(3, gap="medium")
+    for i, (col, d) in enumerate(zip(cols, row_devices)):
+        global_i = row_start + i
+        pros_h = "".join(f'<div class="pro-item">✅ {translate_text(p)}</div>' for p in d.get("pros",[])[:2])
+        cons_h = "".join(f'<div class="pro-item">⚠️ {translate_text(c)}</div>' for c in d.get("cons",[])[:1])
+        col.markdown(f"""<div class="laptop-card" style="animation-delay:{global_i*0.08}s;">
     <div class="lc-brand">{d["brand"]} · {t(d.get("category",""), d.get("category",""))}</div>
     <div class="lc-name">{d["name"]}</div>
     <div class="lc-price">{fmt_inr(d["price"])}</div>
     <div class="lc-divider"></div>
-    <div class="lc-spec"><span class="lc-si">⬡</span><span class="lc-st">{t(d["cpu"], d["cpu"])}</span></div>
-    <div class="lc-spec"><span class="lc-si">▣</span><span class="lc-st">{t(d["ram"], d["ram"])}</span></div>
-    <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{t(d["gpu"], d["gpu"])}</span></div>
-    <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{t(d["display"], d["display"])}</span></div>
-    <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{t(d["battery_life"], d["battery_life"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">⬡</span><span class="lc-st">{translate_text(d["cpu"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">▣</span><span class="lc-st">{translate_text(d["ram"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">◈</span><span class="lc-st">{translate_text(d["gpu"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">▭</span><span class="lc-st">{translate_text(d["display"])}</span></div>
+    <div class="lc-spec"><span class="lc-si">⊟</span><span class="lc-st">{translate_text(d["battery_life"])}</span></div>
     <div class="lc-score">{t("recs_match_score", "Match")}: {d.get("match_score",0)}/100 &nbsp;|&nbsp; {t("recs_future_proof", "Future-Proof")}: {d.get("future_proof_score",0)}/100</div>
     <div class="pro-head pro-head-p">{t("recs_advantages", "Advantages")}</div>{pros_h}
     <div class="pro-head pro-head-c">{t("recs_limitations", "Limitations")}</div>{cons_h}
     </div>""", unsafe_allow_html=True)
+    if row_start + 3 < len(devices_to_show):
+        st.markdown("<br>", unsafe_allow_html=True)
 
 # ── CTA ───────────────────────────────────────────────────────────────────────
 st.markdown("<br>", unsafe_allow_html=True)

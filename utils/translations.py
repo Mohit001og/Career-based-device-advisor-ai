@@ -1,4 +1,7 @@
 import streamlit as st
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 TRANSLATIONS = {
     "English": {
@@ -26,7 +29,7 @@ TRANSLATIONS = {
         "ollama_model": "Ollama Model",
 
         # Home Page (app.py)
-        "hero_badge": "🚀 Hackathon 2025 Project",
+        "hero_badge": "Hackathon Project",
         "hero_title": "Career Based<br>Device Advisor AI",
         "hero_sub": "Find the perfect laptop based on your career goals and budget. Powered by Google Gemini for intelligent recommendations.",
         "hero_chip_ai": "AI-Powered",
@@ -910,3 +913,780 @@ def t(key, default=None):
             val = val.replace(k, v)
 
     return val
+
+def get_theme_css():
+    theme = st.session_state.get("theme_mode", "Light")
+    base_css = """
+<style>
+/* Floating theme toggle */
+.st-key-theme_toggle {
+    position: fixed !important;
+    top: 16px !important;
+    right: 24px !important;
+    z-index: 99991 !important;
+    width: auto !important;
+    background: transparent !important;
+}
+
+/* Centralized font family overrides */
+html, body, [data-testid="stAppViewContainer"], .stApp {
+    font-family: 'Inter', -apple-system, sans-serif !important;
+}
+
+/* Unified sidebar styling */
+[data-testid="stSidebar"] {
+    border-right: none !important;
+}
+
+/* Sidebar navigation links structural */
+a[data-testid="stSidebarNavLink"] {
+    transition: all 0.2s !important;
+    border-radius: 8px !important;
+    text-decoration: none !important;
+}
+a[data-testid="stSidebarNavLink"] p,
+a[data-testid="stSidebarNavLink"] span {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] p,
+a[data-testid="stSidebarNavLink"][aria-current="page"] span {
+    font-weight: 800 !important;
+}
+
+/* Unified buttons structural */
+.stButton button,
+div[data-testid="stButton"] button {
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.7rem 2rem !important;
+    font-size: 0.92rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.03em !important;
+    transition: all 0.25s ease !important;
+    min-height: 44px !important;
+}
+.stButton button p, .stButton button span,
+.stButton button div, .stButton button * {
+    font-weight: 700 !important;
+}
+.stButton button:hover {
+    transform: translateY(-2px) !important;
+}
+.stButton button:active {
+    transform: translateY(0) !important;
+}
+
+/* Custom Card Class definitions */
+.summary-card {
+    border-radius: 10px;
+    padding: 1.1rem 1.3rem;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    margin-top: 0.5rem;
+}
+.summary-row {
+    margin-bottom: 0.45rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.summary-row:last-child {
+    margin-bottom: 0;
+}
+.summary-row strong {
+    font-weight: 700 !important;
+}
+
+.powered-by-card {
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-top: 1rem;
+    line-height: 1.5;
+}
+.pb-card-title {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.35rem;
+}
+.pb-card-engine {
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+}
+.pb-card-tech {
+    font-size: 0.7rem !important;
+    margin-top: 3px;
+}
+
+.future-score-box {
+    border-radius: 12px;
+    padding: 1.1rem 1.3rem;
+    line-height: 1.4;
+}
+.fs-box-title {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.7rem;
+}
+.fs-box-value {
+    font-size: 2.5rem !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.03em;
+    line-height: 1;
+}
+.fs-box-max {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    margin-left: 2px;
+}
+
+.why-laptop-box {
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+.wl-box-title {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+}
+
+.tie-box {
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+}
+
+/* Prevent multiselect tag text clipping globally */
+.stMultiSelect [data-baseweb="tag"] {
+    padding-left: 8px !important;
+    margin-left: 4px !important;
+}
+.stMultiSelect [data-baseweb="tag"] span {
+    margin-left: 2px !important;
+}
+</style>
+"""
+    if theme == "Light":
+        light_css = """
+<style>
+/* ── Light Mode Styles ── */
+[data-testid="stSidebar"] {
+    background: #F8FAFC !important;
+    box-shadow: 2px 0 10px rgba(15, 23, 42, 0.05) !important;
+    border-right: 1px solid #E2E8F0 !important;
+}
+.stApp {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+}
+
+/* Sidebar Text & Nav */
+[data-testid="stSidebar"] * {
+    color: #1E293B !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] * {
+    color: #1E293B !important;
+    -webkit-text-fill-color: #1E293B !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] input {
+    color: #1E293B !important;
+    -webkit-text-fill-color: #1E293B !important;
+}
+[data-testid="stSidebar"] strong {
+    color: #0F172A !important;
+}
+a[data-testid="stSidebarNavLink"] p,
+a[data-testid="stSidebarNavLink"] span {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+}
+a[data-testid="stSidebarNavLink"]:hover {
+    background: rgba(79, 70, 229, 0.06) !important;
+}
+a[data-testid="stSidebarNavLink"]:hover p,
+a[data-testid="stSidebarNavLink"]:hover span {
+    color: #4F46E5 !important;
+    -webkit-text-fill-color: #4F46E5 !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] {
+    background: rgba(79, 70, 229, 0.1) !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] p,
+a[data-testid="stSidebarNavLink"][aria-current="page"] span {
+    color: #4F46E5 !important;
+    -webkit-text-fill-color: #4F46E5 !important;
+}
+
+/* Sidebar Custom elements */
+.sb-step {
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+}
+.sb-step span {
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+}
+.sb-step-num {
+    background: #E2E8F0 !important;
+    border: 1px solid #CBD5E1 !important;
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar-track { background: #FFFFFF !important; }
+::-webkit-scrollbar-thumb { background: #E2E8F0 !important; }
+::-webkit-scrollbar-thumb:hover { background: #CBD5E1 !important; }
+
+/* Text colors */
+.stApp p, .stApp li, .stApp span {
+    color: #475569 !important;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6, .stApp strong {
+    color: #0F172A !important;
+}
+label {
+    color: #0F172A !important;
+}
+
+/* Button colors */
+.stButton button,
+div[data-testid="stButton"] button {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.2) !important;
+}
+.stButton button p, .stButton button span,
+.stButton button div, .stButton button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.stButton button:hover {
+    background: linear-gradient(135deg, #4338CA, #4F46E5) !important;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3) !important;
+}
+
+/* Unified banners */
+.page-banner, .hero-section {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%) !important;
+    border: 1px solid #1E293B !important;
+}
+/* Force banner text white — banner always has dark bg in both modes */
+.page-banner .pb-label,
+.page-banner .pb-sub,
+.hero-section .hero-badge {
+    color: rgba(255, 255, 255, 0.75) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.75) !important;
+}
+.page-banner .pb-title,
+.hero-section .hero-title {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.page-banner .pb-chip-k {
+    color: rgba(255, 255, 255, 0.65) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.65) !important;
+}
+.page-banner .pb-chip-v {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Cards & Widgets */
+.feature-card, [data-testid="stMetric"], .spec-card, .reasoning-box, .info-card, .tech-pill, .budget-display, .laptop-card, .dev-hdr-b, .problem-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02) !important;
+}
+.fc-title, [data-testid="stMetricValue"], .spec-val, .tech-pill:hover, .budget-value, .lc-name, .lc-price, .pro-item, .dh-name-b, .dh-price-b, .fr-title {
+    color: #0F172A !important;
+}
+.fc-desc, [data-testid="stMetricLabel"], .spec-key, .budget-label, .lc-brand, .pro-head, .dh-brand-b, .fr-desc {
+    color: #64748B !important;
+}
+
+/* Custom cards */
+.summary-card {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+}
+.summary-row strong {
+    color: #0F172A !important;
+}
+.summary-row span {
+    color: #475569 !important;
+}
+.summary-budget-val {
+    color: #4F46E5 !important;
+}
+
+.powered-by-card {
+    background: rgba(79, 70, 229, 0.06) !important;
+    border: 1px solid rgba(79, 70, 229, 0.12) !important;
+}
+.pb-card-title {
+    color: #4F46E5 !important;
+}
+.pb-card-engine {
+    color: #0F172A !important;
+}
+.pb-card-tech {
+    color: #64748B !important;
+}
+
+.future-score-box {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02) !important;
+}
+.fs-box-title {
+    color: #4F46E5 !important;
+}
+.fs-box-value {
+    color: #1E293B !important;
+}
+.fs-box-max {
+    color: #64748B !important;
+}
+
+.why-laptop-box {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02) !important;
+}
+.wl-box-title {
+    color: #4F46E5 !important;
+}
+
+.tie-box {
+    background: rgba(79, 70, 229, 0.04) !important;
+    border: 1px solid rgba(79, 70, 229, 0.12) !important;
+    color: #4F46E5 !important;
+}
+
+/* Comparison cells */
+.cmp-neutral {
+    background: #F1F5F9 !important;
+    color: #334155 !important;
+    border: 1px solid #E2E8F0 !important;
+}
+.cmp-lose {
+    background: #F8FAFC !important;
+    color: #64748B !important;
+}
+.cmp-win-a {
+    background: #4F46E5 !important;
+    color: #ffffff !important;
+}
+.cmp-win-b {
+    background: #6366F1 !important;
+    color: #ffffff !important;
+}
+
+/* About section feature rows */
+.feature-row {
+    border-bottom-color: #E2E8F0 !important;
+}
+.feature-row:hover {
+    background: #F8FAFC !important;
+}
+
+/* About Page Custom Classes in Light Mode */
+.about-p-main {
+    font-size: 0.92rem !important;
+    line-height: 1.8 !important;
+    color: #475569 !important;
+}
+.about-p-sub {
+    font-size: 0.87rem !important;
+    line-height: 1.75 !important;
+    color: #64748B !important;
+    margin-top: 0.8rem !important;
+}
+.highlights-box {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+    padding: 0.9rem 1rem !important;
+    margin-top: 1rem !important;
+}
+.highlights-title {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    color: #2563EB !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    margin-bottom: 0.5rem !important;
+}
+.highlights-content {
+    font-size: 0.82rem !important;
+    color: #475569 !important;
+    line-height: 1.7 !important;
+}
+.tech-card {
+    background: #FFFFFF !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 1.5rem !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+.tech-pill-name {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    color: #4F46E5 !important;
+}
+.tech-pill-desc {
+    font-size: 0.68rem !important;
+    color: #64748B !important;
+}
+
+/* Widget Form Select Elements in Light Mode */
+div[data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    border-color: #E2E8F0 !important;
+    color: #0F172A !important;
+}
+.stMultiSelect [data-baseweb="tag"] {
+    background: #F1F5F9 !important;
+    border: 1px solid #E2E8F0 !important;
+}
+.stMultiSelect [data-baseweb="tag"] span {
+    color: #0F172A !important;
+    -webkit-text-fill-color: #0F172A !important;
+}
+</style>
+"""
+        return base_css + light_css
+    if theme == "Dark":
+        dark_css = """
+<style>
+/* ── Dark Mode Styles ── */
+[data-testid="stSidebar"] {
+    background: #04060A !important;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.3) !important;
+    border-right: 1px solid #151E2E !important;
+}
+.stApp {
+    background: #090D16 !important;
+    color: #CBD5E1 !important;
+}
+
+/* Sidebar Text & Nav */
+[data-testid="stSidebar"] * {
+    color: #CBD5E1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] * {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] input {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+[data-testid="stSidebar"] strong {
+    color: #FFFFFF !important;
+}
+a[data-testid="stSidebarNavLink"] p,
+a[data-testid="stSidebarNavLink"] span {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+}
+a[data-testid="stSidebarNavLink"]:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+a[data-testid="stSidebarNavLink"]:hover p,
+a[data-testid="stSidebarNavLink"]:hover span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] {
+    background: rgba(255, 255, 255, 0.16) !important;
+}
+a[data-testid="stSidebarNavLink"][aria-current="page"] p,
+a[data-testid="stSidebarNavLink"][aria-current="page"] span {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Sidebar Custom elements */
+.sb-step {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+}
+.sb-step span {
+    color: #E2E8F0 !important;
+    -webkit-text-fill-color: #E2E8F0 !important;
+}
+.sb-step-num {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar-track { background: #090D16 !important; }
+::-webkit-scrollbar-thumb { background: #1E293B !important; }
+::-webkit-scrollbar-thumb:hover { background: #2D3748 !important; }
+
+/* Text colors */
+.stApp p, .stApp li, .stApp span {
+    color: #94A3B8 !important;
+}
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6, .stApp strong {
+    color: #F8FAFC !important;
+}
+label {
+    color: #F8FAFC !important;
+}
+
+/* Button colors */
+.stButton button,
+div[data-testid="stButton"] button {
+    background: linear-gradient(135deg, #6366F1, #818CF8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3) !important;
+}
+.stButton button p, .stButton button span,
+.stButton button div, .stButton button * {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+.stButton button:hover {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4) !important;
+}
+
+/* Unified Banners */
+.page-banner, .hero-section {
+    background: linear-gradient(135deg, #04060A 0%, #0F172A 100%) !important;
+    border: 1px solid #1E293B !important;
+}
+
+/* Cards & Widgets */
+.feature-card, [data-testid="stMetric"], .spec-card, .reasoning-box, .info-card, .tech-pill, .budget-display, .laptop-card, .dev-hdr-b, .problem-card {
+    background: #151E2E !important;
+    border: 1px solid #1E293B !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2) !important;
+}
+.fc-title, [data-testid="stMetricValue"], .spec-val, .tech-pill:hover, .budget-value, .lc-name, .lc-price, .pro-item, .dh-name-b, .dh-price-b, .fr-title {
+    color: #FFFFFF !important;
+}
+.fc-desc, [data-testid="stMetricLabel"], .spec-key, .budget-label, .lc-brand, .pro-head, .dh-brand-b, .fr-desc {
+    color: #94A3B8 !important;
+}
+
+/* Custom cards */
+.summary-card {
+    background: #151E2E !important;
+    border: 1px solid #1E293B !important;
+}
+.summary-row strong {
+    color: #F8FAFC !important;
+}
+.summary-row span {
+    color: #94A3B8 !important;
+}
+.summary-budget-val {
+    color: #818CF8 !important;
+}
+
+.powered-by-card {
+    background: rgba(99, 102, 241, 0.1) !important;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+}
+.pb-card-title {
+    color: #BAE6FD !important;
+}
+.pb-card-engine {
+    color: #ffffff !important;
+}
+.pb-card-tech {
+    color: #94A3B8 !important;
+}
+
+.future-score-box {
+    background: #151E2E !important;
+    border: 1px solid #1E293B !important;
+}
+.fs-box-title {
+    color: #BAE6FD !important;
+}
+.fs-box-value {
+    color: #ffffff !important;
+}
+.fs-box-max {
+    color: #94A3B8 !important;
+}
+
+.why-laptop-box {
+    background: #151E2E !important;
+    border: 1px solid #1E293B !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2) !important;
+}
+.wl-box-title {
+    color: #BAE6FD !important;
+}
+
+.tie-box {
+    background: rgba(99, 102, 241, 0.08) !important;
+    border: 1px solid rgba(99, 102, 241, 0.18) !important;
+    color: #ffffff !important;
+}
+
+/* Comparison cells */
+.cmp-neutral {
+    background: #151E2E !important;
+    color: #CBD5E1 !important;
+    border-color: #1E293B !important;
+}
+.cmp-lose {
+    background: #090D16 !important;
+    color: #64748B !important;
+}
+.cmp-win-a {
+    background: #6366F1 !important;
+    color: #ffffff !important;
+}
+.cmp-win-b {
+    background: #818CF8 !important;
+    color: #ffffff !important;
+}
+
+/* About section feature rows */
+.feature-row {
+    border-bottom-color: #1E293B !important;
+}
+.feature-row:hover {
+    background: #1E293B !important;
+}
+
+/* About Page Custom Classes in Dark Mode */
+.about-p-main {
+    font-size: 0.92rem !important;
+    line-height: 1.8 !important;
+    color: #CBD5E1 !important;
+}
+.about-p-sub {
+    font-size: 0.87rem !important;
+    line-height: 1.75 !important;
+    color: #94A3B8 !important;
+    margin-top: 0.8rem !important;
+}
+.highlights-box {
+    background: #0F172A !important;
+    border: 1px solid #1E293B !important;
+    border-radius: 10px !important;
+    padding: 0.9rem 1rem !important;
+    margin-top: 1rem !important;
+}
+.highlights-title {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    color: #BAE6FD !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.1em !important;
+    margin-bottom: 0.5rem !important;
+}
+.highlights-content {
+    font-size: 0.82rem !important;
+    color: #94A3B8 !important;
+    line-height: 1.7 !important;
+}
+.tech-card {
+    background: #151E2E !important;
+    border: 1px solid #1E293B !important;
+    border-radius: 14px !important;
+    padding: 1.5rem !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2) !important;
+}
+.tech-pill-name {
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    color: #818CF8 !important;
+}
+.tech-pill-desc {
+    font-size: 0.68rem !important;
+    color: #94A3B8 !important;
+}
+
+/* Widget Form Select Elements in Dark Mode */
+div[data-baseweb="select"] > div {
+    background: #151E2E !important;
+    border-color: #1E293B !important;
+    color: #CBD5E1 !important;
+}
+.stMultiSelect [data-baseweb="tag"] {
+    background: #1E293B !important;
+    border: 1px solid #334155 !important;
+}
+.stMultiSelect [data-baseweb="tag"] span {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+}
+</style>
+"""
+        return base_css + dark_css
+
+def translate_text(text, target_language=None):
+    if not text:
+        return text
+        
+    if target_language is None:
+        target_language = st.session_state.get("language", "English")
+        
+    # Clean up to simple language keys
+    if "Hindi" in target_language:
+        lang_key = "Hindi"
+    elif "Telugu" in target_language:
+        lang_key = "Telugu"
+    else:
+        lang_key = "English"
+        
+    if lang_key == "English":
+        return text
+        
+    # Cache lookup
+    if "translation_cache" not in st.session_state:
+        st.session_state["translation_cache"] = {}
+        
+    cache_key = (text, lang_key)
+    if cache_key in st.session_state["translation_cache"]:
+        return st.session_state["translation_cache"][cache_key]
+        
+    # Dynamic translation using Gemini
+    try:
+        import os
+        from google import genai
+        active_api_key = st.session_state.get("gemini_api_key", "") or os.getenv("GEMINI_API_KEY")
+        if not active_api_key:
+            return text
+            
+        client = genai.Client(api_key=active_api_key)
+        prompt = (
+            f"Translate the following text to {lang_key}. "
+            f"Translate it naturally, preserve any emoji or technical terms, and keep markdown formatting exact. "
+            f"Do not include any notes, thoughts, taglines, explanations or notes. Output only the translated text.\n\n"
+            f"{text}"
+        )
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=prompt,
+        )
+        translated = response.text.strip()
+        if translated:
+            st.session_state["translation_cache"][cache_key] = translated
+            return translated
+    except Exception as e:
+        st.sidebar.error(f"Translation Error: {str(e)}")
+        
+    return text
